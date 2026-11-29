@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>چیدمان سه‌بعدی خانه</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9e4da; --surface:#f6f2ea; --ink:#26282b; --muted:#6c6a63; --line:#d6cfc2;
+  --accent:#4f7aa6; --accent-ink:#ffffff; --scene:#e3ddd1; --glass:rgba(246,242,234,.92);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#1c1d1f; --surface:#26282b; --ink:#ece7dd; --muted:#a29e95; --line:#3a3c40;
+    --accent:#7ea6cf; --accent-ink:#14171a; --scene:#2a2c30; --glass:rgba(38,40,43,.92);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#1c1d1f; --surface:#26282b; --ink:#ece7dd; --muted:#a29e95; --line:#3a3c40;
+  --accent:#7ea6cf; --accent-ink:#14171a; --scene:#2a2c30; --glass:rgba(38,40,43,.92);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Vazirmatn",Tahoma,"Segoe UI",sans-serif;line-height:1.7}
+header{padding:10px 16px 4px;max-width:960px;margin:0 auto}
+h1{font-size:1.15rem;font-weight:800;margin:0}
+.stage{position:relative;max-width:960px;margin:6px auto 0;height:calc(100svh - 60px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:480px;max-height:900px;border-radius:16px;overflow:hidden;background:var(--scene);touch-action:none;user-select:none;-webkit-user-select:none}
+#c{display:block;width:100%;height:100%}
+.bar{position:absolute;left:8px;right:8px;display:flex;flex-direction:column;gap:6px;z-index:5}
+.top{top:8px}
+.bottom{bottom:8px}
+.seg{display:flex;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.seg button{flex:1;font:inherit;font-size:.86rem;font-weight:600;border:0;background:transparent;color:var(--ink);padding:8px 2px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hint{align-self:center;font-size:.78rem;color:var(--ink);background:var(--glass);padding:3px 12px;border-radius:99px;pointer-events:none;text-align:center}
+.sel{position:absolute;bottom:116px;left:8px;right:8px;z-index:6;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:6px 8px;display:none;flex-direction:column;gap:4px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.sel.on{display:flex}
+.sel .name{font-weight:800;font-size:.92rem;text-align:center}
+.sel .name span{font-weight:400;color:var(--muted);font-size:.8rem;margin-inline-start:6px}
+.sel .row{display:flex;gap:4px}
+.sel .row button{font:inherit;font-size:.82rem;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:5px 4px;cursor:pointer;flex:1;white-space:nowrap}
+.sheet .item,.sheet .preset{font:inherit;font-size:.82rem;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 8px;cursor:pointer}
+.sel .row button.danger{color:#c0392b;font-weight:800}
+.lightp{position:absolute;top:96px;left:8px;right:8px;z-index:6;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:6px 8px;display:none;flex-direction:column;gap:6px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.lightp.on{display:flex}
+.tourbar{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:9;display:none;align-items:center;gap:8px;background:var(--glass);border:1px solid var(--line);border-radius:99px;padding:5px 6px 5px 14px;font-size:.82rem;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.tourbar button{font:inherit;font-size:.8rem;font-weight:700;border:0;background:#c0392b;color:#fff;border-radius:99px;padding:6px 14px}
+.tourbar .dot{width:10px;height:10px;border-radius:50%;background:#c0392b;display:none;animation:blink 1s infinite}
+.stage.recording .tourbar .dot{display:inline-block}
+@keyframes blink{50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){.tourbar .dot{animation:none}}
+.stage.touring .tourbar{display:flex}
+.stage.touring .bar,.stage.touring .sel,.stage.touring .lightp,.stage.touring .joy,.stage.touring .updown,.stage.touring .sheet{display:none !important}
+.checks{display:flex;flex-direction:column;gap:4px;margin:6px 0}
+.checks label{display:flex;align-items:center;gap:8px;font-size:.88rem}
+.checks input{width:18px;height:18px;accent-color:var(--accent)}
+.lightp .seg{background:transparent;border:0;padding:0}
+.lrow2{display:flex;align-items:center;gap:8px;font-size:.8rem}
+.lrow2 input[type=range]{flex:1;accent-color:var(--accent)}
+.lrow2 #sunInfo{flex:1;color:var(--ink)}
+.lrow2 button{font:inherit;font-size:.8rem;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:5px 10px;white-space:nowrap}
+#timeT{font-weight:800;min-width:3.2em;text-align:center}
+.stage.walking #tools .nw{display:none}
+.stage.walking #bottomBar{left:150px}
+#sheetTabs{overflow-x:auto;scrollbar-width:none}
+#sheetTabs button{flex:0 0 auto;padding:8px 12px}
+.badge{display:inline-block;font-size:.72rem;font-weight:700;border-radius:99px;padding:1px 8px;margin-top:2px}
+.badge.ok{background:#dcefdc;color:#24642b}.badge.maybe{background:#f6ead0;color:#7a5410}.badge.no{background:#f6d9d5;color:#8f2a1f}
+.shop{display:flex;flex-direction:column;gap:6px}
+.srow{border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--surface);display:grid;grid-template-columns:44px 1fr auto;gap:4px 8px;align-items:center}
+.srow img{width:44px;height:44px;border-radius:6px;background:color-mix(in srgb,var(--bg) 60%,transparent)}
+.srow .t{font-size:.86rem}
+.srow .t small{display:block;color:var(--muted)}
+.srow .own{font:inherit;font-size:.78rem;font-weight:700;border:1px solid var(--line);border-radius:99px;padding:5px 10px;background:var(--surface);color:var(--ink)}
+.srow .own[aria-pressed="true"]{background:#dcefdc;color:#24642b;border-color:#b8d9b8}
+.srow .f{grid-column:1/-1;display:flex;gap:6px;align-items:center}
+.srow .f input{font:inherit;font-size:.82rem;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0}
+.srow .f input.price{width:90px;flex:0 0 90px;direction:ltr}
+.srow .f input.link{flex:1;direction:ltr}
+.srow .f a{font-size:.8rem;color:var(--accent);white-space:nowrap}
+.total{font-weight:800;font-size:.95rem;margin:4px 0}
+.styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+.stylec{font:inherit;text-align:right;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:8px;cursor:pointer}
+.stylec[aria-pressed="true"]{border:2px solid var(--accent)}
+.stylec .dots{display:flex;gap:4px;margin-bottom:4px}
+.stylec .dots i{width:18px;height:18px;border-radius:50%;border:1px solid var(--line)}
+.stylec small{display:block;color:var(--muted);font-weight:400;font-size:.76rem}
+.notes{display:flex;flex-direction:column;gap:4px;margin:4px 0 2px;padding:6px;border-radius:8px;background:color-mix(in srgb,var(--bg) 60%,transparent);font-size:.82rem}
+.notes b{font-weight:700}
+.lrow.wrap{flex-wrap:wrap}
+.lrow .heart[aria-pressed="true"]{background:#f6d9d5;color:#8f2a1f;border-color:#e8b9b2}
+.msg{font-size:.82rem;color:var(--accent);min-height:1.2em}
+.sel .fit{font-size:.78rem;text-align:center}
+.sel .warn{display:none;color:#c0392b;font-size:.8rem;text-align:center}
+.sel .warn.on{display:block}
+.sel .small{font-size:.76rem;color:var(--muted);text-align:center}
+.thumb{width:100%;max-height:84px;aspect-ratio:1;object-fit:contain;background:color-mix(in srgb,var(--bg) 60%,transparent);border-radius:8px;margin-bottom:4px}
+.sheet .item{align-items:stretch}
+.list{display:flex;flex-direction:column;gap:6px}
+.lrow{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--surface)}
+.lrow img{width:44px;height:44px;border-radius:6px;background:color-mix(in srgb,var(--bg) 60%,transparent)}
+.lrow .t{flex:1;font-size:.86rem}
+.lrow .t small{display:block;color:var(--muted)}
+.lrow button{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 10px}
+.lrow button.danger{color:#c0392b}
+.form{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:6px 0}
+.form label{font-size:.78rem;color:var(--muted);display:flex;flex-direction:column}
+.form input,.form select,.inline input,textarea{font:inherit;font-size:.9rem;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.form .wide{grid-column:1/-1}
+.inline{display:flex;gap:6px;margin:6px 0}
+.inline button,.btn{font:inherit;font-size:.84rem;font-weight:600;border:0;background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:8px 14px;white-space:nowrap}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:#c0392b;color:#fff}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.sw button{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);cursor:pointer}
+.sw button[aria-pressed="true"]{border:3px solid var(--accent)}
+details.custom{border:1px dashed var(--line);border-radius:12px;padding:6px 10px;margin:6px 0}
+details.custom summary{font-weight:700;font-size:.88rem;cursor:pointer}
+textarea{min-height:70px;direction:ltr;font-size:.75rem}
+.joy{position:absolute;left:18px;bottom:72px;width:118px;height:118px;border-radius:50%;background:var(--glass);border:1px solid var(--line);z-index:6;display:none;touch-action:none}
+.joy.on{display:block}
+.knob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:var(--accent);opacity:.9;pointer-events:none}
+.updown{position:absolute;right:14px;bottom:80px;z-index:6;display:none;flex-direction:column;gap:6px}
+.updown.on{display:flex}
+.updown button{font:inherit;font-size:.8rem;font-weight:600;border:1px solid var(--line);background:var(--glass);color:var(--ink);border-radius:12px;padding:8px 10px}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:62%;overflow:auto;z-index:8;background:var(--surface);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:12px 14px 18px;display:none;touch-action:pan-y}
+.sheet.on{display:block}
+.sheet h3{margin:10px 0 6px;font-size:.92rem}
+.sheet .head{display:flex;align-items:center;gap:8px;position:sticky;top:-12px;background:var(--surface);padding:4px 0 6px}
+.sheet .head .seg{flex:1}
+.sheet .close{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+.sheet .item{text-align:right;display:flex;flex-direction:column;gap:0}
+.sheet .item small{color:var(--muted);font-weight:400}
+.sheet .preset{text-align:right;display:block;margin-bottom:6px;width:100%}
+.sheet .preset small{display:block;color:var(--muted);font-weight:400}
+.sheet .note{font-size:.8rem;color:var(--muted)}
+main{max-width:960px;margin:18px auto 40px;padding:0 18px}
+h2{font-size:1.05rem;margin:0 0 6px}
+.rooms{display:grid;gap:12px}
+.room{border-top:1px solid var(--line);padding-top:8px}
+.room h3{margin:0;font-size:.95rem}
+.room h3 span{color:var(--muted);font-weight:400;font-size:.85rem;margin-inline-start:6px}
+.room p{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+.note2{font-size:.82rem;color:var(--muted);margin-top:16px}
+</style>
+</head>
+<body>
+<header><h1>خانه‌ی ما، چیدمان سه‌بعدی</h1></header>
+
+<div class="stage" id="stage">
+  <canvas id="c"></canvas>
+  <div class="bar top">
+    <div class="seg" role="group" aria-label="طبقه" id="floorSeg">
+      <button data-floor="0" aria-pressed="true">همکف</button>
+      <button data-floor="1" aria-pressed="false">طبقه اول</button>
+      <button data-floor="2" aria-pressed="false">طبقه دوم</button>
+      <button data-floor="all" aria-pressed="false">کل خانه</button>
+    </div>
+    <div class="hint" id="hint">جلوی خانه (خیابان) پایین تصویر است</div>
+  </div>
+
+  <div class="sel" id="sel">
+    <div class="name" id="selName"></div>
+    <div class="warn" id="selWarn"></div>
+    <div class="row">
+      <button id="rot90" aria-label="چرخش ۹۰ درجه">↻ ۹۰°</button>
+      <button id="rot15" aria-label="چرخش ۱۵ درجه">↻ ۱۵°</button>
+      <button id="dup">کپی</button>
+      <button id="del" class="danger">حذف</button>
+      <button id="unsel" aria-label="بستن">✕</button>
+    </div>
+    <div class="row" id="nudge">
+      <button data-n="0,0.1" aria-label="ده سانت به عقب">▲</button>
+      <button data-n="0,-0.1" aria-label="ده سانت به جلو">▼</button>
+      <button data-n="0.1,0" aria-label="ده سانت به راست">▶</button>
+      <button data-n="-0.1,0" aria-label="ده سانت به چپ">◀</button>
+    </div>
+    <div class="fit" id="selFit"></div>
+    <div class="small" id="selNote"></div>
+  </div>
+
+  <div class="lightp" id="lightP">
+    <div class="seg" id="seasonSeg">
+      <button data-season="w" aria-pressed="false">زمستان</button>
+      <button data-season="e" aria-pressed="false">بهار و پاییز</button>
+      <button data-season="s" aria-pressed="true">تابستان</button>
+    </div>
+    <div class="lrow2">
+      <button id="playSun" aria-label="پخش روز">▶</button>
+      <input type="range" id="timeR" min="300" max="1410" step="10" value="840" aria-label="ساعت روز">
+      <span id="timeT"></span>
+    </div>
+    <div class="lrow2">
+      <span id="sunInfo"></span>
+      <button id="lampsBtn">چراغ‌ها: خودکار</button>
+    </div>
+  </div>
+  <div class="tourbar" id="tourBar"><span class="dot" id="recDot"></span><span id="tourTxt"></span><button id="tourStop">توقف</button></div>
+  <div class="joy" id="joy"><div class="knob" id="knob"></div></div>
+  <div class="updown" id="updown">
+    <button data-go="up">طبقه‌ی بالا ↑</button>
+    <button data-go="down">طبقه‌ی پایین ↓</button>
+  </div>
+
+  <div class="bar bottom" id="bottomBar">
+    <div class="seg" role="group" aria-label="نما">
+      <button data-view="3d" aria-pressed="true">سه‌بعدی</button>
+      <button data-view="top" aria-pressed="false">از بالا</button>
+      <button data-view="walk" aria-pressed="false">قدم زدن</button>
+    </div>
+    <div class="seg" id="tools">
+      <button id="editBtn" aria-pressed="false" class="nw">جابجایی</button>
+      <button data-open="add" aria-pressed="false" class="nw">افزودن</button>
+      <button data-open="layouts" aria-pressed="false" class="nw">چیدمان‌ها</button>
+      <button id="lightBtn" aria-pressed="false">نور</button>
+      <button id="measureBtn" aria-pressed="false" class="nw">متر</button>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheet">
+    <div class="head">
+      <div class="seg" id="sheetTabs">
+        <button data-tab="add" aria-pressed="true">افزودن</button>
+        <button data-tab="items" aria-pressed="false">وسایل</button>
+        <button data-tab="shop" aria-pressed="false">خرید</button>
+        <button data-tab="layouts" aria-pressed="false">چیدمان‌ها</button>
+        <button data-tab="colors" aria-pressed="false">سبک</button>
+        <button data-tab="export" aria-pressed="false">فیلم و خروجی</button>
+      </div>
+      <button class="close" id="sheetClose">بستن</button>
+    </div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<main>
+  <h2 id="floorTitle">همکف</h2>
+  <div class="rooms" id="rooms"></div>
+  <p class="note2">جهت تقریبی خانه: جلوی خانه رو به شمال‌شمال‌غرب و حیاط، گلخانه و تراس رو به جنوب‌جنوب‌شرق است. دیوارها، درها، پنجره‌ها، پله‌ها و وسایل ثابت (آشپزخانه، حمام، رختشویی) از نقشه‌های آگهی کشیده شده‌اند. تغییرات و چیدمان‌های ذخیره‌شده‌ی شما روی همین دستگاه می‌مانند؛ برای بردن به دستگاه دیگر از «کپی کد چیدمان» استفاده کنید.</p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+const CX = 2.57, CZ = 5.0;
+const FLOOR_Y = [0, 2.8, 5.5];
+const C = {
+  wall:'#efe9e0', ext:'#c9a59a', tile:'#3d3f42', lam:'#d8c3a1', oak:'#b8895a', dark:'#2f3134',
+  olive:'#7a7d5a', cognac:'#9a5a32', linen:'#efe9df', jute:'#cdb79a', white:'#f4f1ea',
+  boucle:'#ebe6dc', plant:'#4f7a46', pot:'#8a8378', blue:'#5b86b0',
+  terr:'#a9a79e', bath:'#5f605d', rail:'#f2f2f2', black:'#1f2023'
+};
+const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]).replace('.', '٫');
+const stage = document.getElementById('stage');
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40,1,0.3,200);
+camera.rotation.order = 'YXZ';
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI*0.49; controls.minDistance = 3; controls.maxDistance = 45;
+
+const hemi=new THREE.HemisphereLight(0xfffaf0, 0x8c8270, 0.78); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1dc, 0.72);
+sun.position.set(-8,16,10); sun.castShadow = true;
+sun.shadow.mapSize.set(1536,1536);
+Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:50});
+scene.add(sun); scene.add(sun.target); sun.shadow.bias=-0.0004;
+
+const ROLE_DEF={olive:'#7a7d5a',cognac:'#9a5a32',linen:'#efe9df',oak:'#b8895a',jute:'#cdb79a',boucle:'#ebe6dc',wall:'#efe9e0',floor:'#d8c3a1'};
+const HEX2ROLE={}; Object.keys(ROLE_DEF).forEach(k=>HEX2ROLE[ROLE_DEF[k]]=k);
+const theme=Object.assign({},ROLE_DEF);
+const mats = {};
+function mat(col, opts){
+  const key = col + JSON.stringify(opts||{});
+  if(!mats[key]){ const role=HEX2ROLE[col]; mats[key] = new THREE.MeshStandardMaterial(Object.assign({color:role?theme[role]:col, roughness:.85, metalness:0}, opts||{})); mats[key].userData.role=role; }
+  return mats[key];
+}
+function applyTheme(){ Object.values(mats).forEach(m=>{ if(m.userData.role) m.color.set(theme[m.userData.role]); }); }
+const shadeMat=new THREE.MeshStandardMaterial({color:'#cdb79a',side:THREE.DoubleSide,roughness:.9,emissive:'#000000'}); shadeMat.userData.role='jute';
+mats['__shade']=shadeMat;
+const lampLights=[];
+function addLamp(parent,x,y,z,f,power){ const L=new THREE.PointLight(0xffb46a,0,5.5,2); L.position.set(x,y,z); L.visible=false; parent.add(L); const e={light:L,f,power:power||1.1}; lampLights.push(e); return e; }
+const glassMat = new THREE.MeshStandardMaterial({color:'#bfe0ee', transparent:true, opacity:.28, roughness:.1, depthWrite:false});
+
+let curF = 0, curTag = ''; const colliders = [[],[],[]], glassR = [[],[],[]];
+const tagOn={kwall:true,kold:true,knew:false}, tagMeshes={kwall:[],kold:[],knew:[]};
+const activeCols=f=>colliders[f].filter(c=>!c[4]||tagOn[c[4]]);
+function box(g,x0,x1,d0,d1,y0,y1,col,opts){
+  const m = (col==='glass')? glassMat : mat(col,opts);
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(d1-d0)), m);
+  mesh.position.set((x0+x1)/2 - CX, (y0+y1)/2, -((d0+d1)/2 - CZ));
+  if(col!=='glass'){ mesh.castShadow = true; mesh.receiveShadow = true; }
+  if(curTag){ tagMeshes[curTag].push(mesh); mesh.visible=tagOn[curTag]; }
+  g.add(mesh); return mesh;
+}
+// solid, blocks walking
+function W(g,x0,x1,d0,d1,y0,y1,col,opts){
+  const m = box(g,x0,x1,d0,d1,y0,y1,col,opts);
+  if(col!=='glass' && y0<0.5 && y1>0.6) colliders[curF].push([Math.min(x0,x1),Math.max(x0,x1),Math.min(d0,d1),Math.max(d0,d1),curTag]);
+  return m;
+}
+function cyl(g,x,d,r,y0,y1,col,seg){
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r,r,y1-y0,seg||28), mat(col));
+  mesh.position.set(x-CX,(y0+y1)/2,-(d-CZ)); mesh.castShadow = true; mesh.receiveShadow = true;
+  if(curTag){ tagMeshes[curTag].push(mesh); mesh.visible=tagOn[curTag]; }
+  g.add(mesh); return mesh;
+}
+function plant(g,x,d,s){ s=s||1;
+  cyl(g,x,d,.17*s,0,.38*s,C.pot);
+  const leaf = new THREE.Mesh(new THREE.SphereGeometry(.32*s,14,10), mat(C.plant));
+  leaf.position.set(x-CX,.38*s+.3*s,-(d-CZ)); leaf.scale.y=1.25; leaf.castShadow=true; g.add(leaf);
+}
+function lamp(g,x,d,h,drop){ drop=drop||.75;
+  cyl(g,x,d,.008,h-drop+.1,h,C.black,6);
+  const s = new THREE.Mesh(new THREE.CylinderGeometry(.12,.24,.22,20,1,true), shadeMat);
+  s.position.set(x-CX,h-drop,-(d-CZ)); g.add(s); addLamp(g,x-CX,h-drop-.15,-(d-CZ),curF,1.2);
+}
+function chair(g,x,d,rot,col){
+  const c = new THREE.Group();
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(.44,.06,.44), mat(col||C.cognac)); seat.position.y=.46; c.add(seat);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(.44,.42,.05), mat(col||C.cognac)); back.position.set(0,.7,-.2); c.add(back);
+  [[-.19,-.19],[.19,-.19],[-.19,.19],[.19,.19]].forEach(p=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.04,.46,.04),mat(C.black));l.position.set(p[0],.23,p[1]);c.add(l);});
+  c.traverse(o=>{if(o.isMesh){o.castShadow=true;}});
+  c.position.set(x-CX,0,-(d-CZ)); c.rotation.y=rot; g.add(c);
+}
+function fan(g,x,d,h){
+  cyl(g,x,d,.02,h-.35,h,C.black,6); cyl(g,x,d,.09,h-.45,h-.33,C.white,16);
+  for(let i=0;i<3;i++){ const b=new THREE.Mesh(new THREE.BoxGeometry(.6,.015,.12),mat(C.oak));
+    const a=i*2*Math.PI/3; b.position.set(x-CX+Math.cos(a)*.36,h-.4,-(d-CZ)+Math.sin(a)*.36); b.rotation.y=-a; g.add(b); }
+}
+function wallD(g,x0,x1,d0,d1,h,col,gaps){
+  let cur=d0; (gaps||[]).sort((a,b)=>a[0]-b[0]).forEach(o=>{
+    if(o[0]>cur) W(g,x0,x1,cur,o[0],0,h,col);
+    if(o[2]!==undefined){ W(g,x0,x1,o[0],o[1],0,o[2],col); box(g,x0,x1,o[0],o[1],o[3],h,col); box(g,x0+.04,x1-.04,o[0],o[1],o[2],o[3],'glass'); glassR[curF].push([x0,x1,o[0],o[1]]); if(o[2]>.2) colliders[curF].push([x0,x1,o[0],o[1]]); }
+    else box(g,x0,x1,o[0],o[1],2.1,h,col);
+    cur=o[1];
+  }); if(cur<d1) W(g,x0,x1,cur,d1,0,h,col);
+}
+function wallX(g,x0,x1,d0,d1,h,col,gaps){
+  let cur=x0; (gaps||[]).sort((a,b)=>a[0]-b[0]).forEach(o=>{
+    if(o[0]>cur) W(g,cur,o[0],d0,d1,0,h,col);
+    if(o[2]!==undefined){ W(g,o[0],o[1],d0,d1,0,o[2],col); box(g,o[0],o[1],d0,d1,o[3],h,col); box(g,o[0],o[1],d0+.04,d1-.04,o[2],o[3],'glass'); glassR[curF].push([o[0],o[1],d0,d1]); if(o[2]>.2) colliders[curF].push([o[0],o[1],d0,d1]); }
+    else box(g,o[0],o[1],d0,d1,2.1,h,col);
+    cur=o[1];
+  }); if(cur<x1) W(g,cur,x1,d0,d1,0,h,col);
+}
+function stairs(g,x0,x1,d0,d1,h,n){
+  const step=(d1-d0)/n;
+  for(let i=0;i<n;i++) box(g,x0,x1,d0+i*step,d0+(i+1)*step,0,(i+1)*h/n,C.white);
+  colliders[curF].push([x0,x1,d0,d1]);
+}
+function label(text, sub, x, y, d){
+  const cv=document.createElement('canvas'); cv.width=512; cv.height=sub?170:128;
+  const cx=cv.getContext('2d'); cx.direction='rtl';
+  cx.font='800 52px Vazirmatn, Tahoma, sans-serif';
+  let w=cx.measureText(text).width; cx.font='600 38px Vazirmatn, Tahoma, sans-serif';
+  if(sub) w=Math.max(w,cx.measureText(sub).width); w=Math.min(500,w+56);
+  const X=(512-w)/2, Y0=10, Y1=cv.height-10, r=36;
+  cx.fillStyle='rgba(38,40,43,.84)';
+  cx.beginPath(); cx.moveTo(X+r,Y0); cx.arcTo(X+w,Y0,X+w,Y1,r); cx.arcTo(X+w,Y1,X,Y1,r); cx.arcTo(X,Y1,X,Y0,r); cx.arcTo(X,Y0,X+w,Y0,r); cx.fill();
+  cx.fillStyle='#fff'; cx.textAlign='center'; cx.textBaseline='middle';
+  cx.font='800 52px Vazirmatn, Tahoma, sans-serif'; cx.fillText(text,256,sub?60:66);
+  if(sub){ cx.font='600 38px Vazirmatn, Tahoma, sans-serif'; cx.fillStyle='#d8d2c6'; cx.fillText(sub,256,124); }
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false,transparent:true}));
+  sp.scale.set(1.7,1.7*cv.height/512,1); sp.position.set(x-CX,y,-(d-CZ)); sp.renderOrder=10; return sp;
+}
+
+const floors=[0,1,2].map(i=>{const g=new THREE.Group(); g.position.y=FLOOR_Y[i]; scene.add(g); return g;});
+const labels=[[],[],[]], ceilings=[];
+function L(f,text,sub,x,d){ const s=label(text,sub,x,2.1,d); floors[f].add(s); labels[f].push(s); }
+function ceiling(f,x0,x1,d0,d1,h){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,.04,d1-d0), mat('#f7f4ee',{emissive:'#d9d3c7',emissiveIntensity:.75}));
+  m.position.set((x0+x1)/2-CX,h,-((d0+d1)/2-CZ)); m.visible=false; floors[f].add(m); ceilings.push([f,m]);
+}
+
+/* ---------- site & yard ---------- */
+const site=new THREE.Mesh(new THREE.PlaneGeometry(60,60), mat('#b9b4a6'));
+site.rotation.x=-Math.PI/2; site.position.y=-.12; site.receiveShadow=true; scene.add(site);
+const yard=new THREE.Group(); scene.add(yard);
+curF=0;
+box(yard,-0.18,5.32,12.97,17.5,-.12,-.06,'#9d9a92');
+W(yard,-0.25,-0.18,12.97,17.5,0,1.8,'#8a6f55'); W(yard,5.32,5.39,12.97,17.5,0,1.8,'#8a6f55');
+W(yard,-0.25,5.39,17.5,17.57,0,1.8,'#8a6f55');
+W(yard,2.6,5.3,15.0,17.5,0,2.3,'#3b3a39');
+plant(yard,.6,13.4,1.2);
+
+/* ---------- FLOOR 0 structure ---------- */
+(function(){
+curF=0; const g=floors[0], H=2.6;
+box(g,-.2,5.34,-.2,9.8,-.12,0,C.tile,{roughness:.6});
+box(g,.05,5.1,9.8,12.97,-.12,0,'#8f8a84');
+W(g,-.2,0,-.2,9.8,0,H,C.ext); W(g,5.14,5.34,-.2,9.8,0,H,C.ext);
+wallX(g,-.2,5.34,-.2,0,H,C.blue,[[1.02,1.85],[3.1,4.95,.3,2.3]]);
+box(g,1.02,1.85,-.17,-.12,0,2.1,'#4b72a0'); box(g,1.7,1.75,-.12,-.09,1.0,1.08,C.black);
+wallX(g,-.2,5.34,9.6,9.8,H,C.ext,[[.3,2.96,.05,2.3],[3.93,4.76,.02,2.1]]);
+box(g,.05,.1,9.8,12.97,0,2.4,'glass'); box(g,5.05,5.1,9.8,12.97,0,2.4,'glass'); box(g,.05,5.1,12.92,12.97,0,2.4,'glass');
+box(g,.05,5.1,9.8,12.97,2.4,2.44,'glass');
+[.05,5.04].forEach(x=>[9.8,12.91].forEach(d=>box(g,x,x+.06,d,d+.06,0,2.44,C.dark)));
+[10.9,11.9].forEach(d=>box(g,.05,5.1,d,d+.05,2.38,2.44,C.dark));
+glassR[0].push([.05,.1,9.8,12.97],[5.05,5.1,9.8,12.97],[.05,5.1,12.92,12.97]);
+W(g,0,.92,.84,.94,0,H,C.wall); W(g,0,.92,2.37,2.47,0,H,C.wall); W(g,0,1.02,4.8,5.15,0,H,C.wall);
+wallD(g,.92,1.02,0,4.8,H,C.wall,[[.1,.75],[1.55,2.3],[2.5,2.95],[4.15,4.75]]);
+W(g,.94,.98,.1,.75,0,2.1,C.white); W(g,.94,.98,4.15,4.75,0,2.1,C.white);
+box(g,1.02,2.08,4.95,5.15,2.1,H,C.wall);
+W(g,2.08,2.16,2.48,5.15,0,H,C.wall); W(g,2.2,2.3,0,2.5,0,H,C.wall);
+curTag='kwall';
+W(g,2.16,4.04,4.95,5.15,0,H,C.wall); box(g,4.04,5.14,4.95,5.15,2.1,H,C.wall);
+box(g,2.9,4.0,5.15,5.2,0,2.08,'#c69a68'); box(g,2.8,5.1,5.15,5.21,2.12,2.16,C.black);
+curTag='';
+stairs(g,0,.92,2.47,4.12,2.2,10);
+W(g,0,.44,0,.84,0,2.0,C.white); box(g,.5,.9,.03,.28,.9,1.8,'#d9d4c8');
+W(g,.22,.72,.94,1.12,0,1.1,'#d9b9a5'); box(g,.3,.65,1.12,1.58,.3,.45,C.white);
+box(g,.05,.45,2.15,2.37,.55,.75,C.oak); box(g,.05,.45,2.15,2.37,.75,.84,C.white);
+box(g,1.25,1.85,.3,4.6,0,.012,C.jute);
+W(g,1.82,2.2,.9,2.1,0,1.1,'#a7743f');
+box(g,1.1,1.14,2.7,3.9,1.6,1.65,C.black);
+lamp(g,1.6,1.4,H,.45); lamp(g,1.6,3.6,H,.45);
+curTag='kold';
+W(g,2.16,2.76,2.48,4.95,0,.88,C.white); box(g,2.16,2.78,2.48,4.95,.88,.92,C.dark);
+W(g,2.3,2.8,2.0,2.48,0,.88,C.white); box(g,2.3,2.82,2.0,2.48,.88,.92,C.dark);
+W(g,2.76,4.04,4.35,4.95,0,.88,C.white); box(g,2.76,4.04,4.33,4.95,.88,.92,C.dark);
+box(g,2.25,2.7,3.0,3.69,.92,.935,C.black);
+box(g,2.2,2.7,3.05,3.65,1.6,1.7,'#9aa0a4'); box(g,2.3,2.55,3.25,3.45,1.7,H,'#9aa0a4');
+box(g,2.3,2.7,4.45,4.85,.9,.93,'#b7bcbf'); cyl(g,2.6,4.65,.02,.92,1.25,C.black,8);
+curTag='kwall';
+box(g,2.76,4.04,4.6,4.95,1.5,2.2,C.white);
+curTag='';
+W(g,4.55,5.14,2.48,3.93,0,2.2,C.white); box(g,4.52,4.55,2.7,3.3,1.0,1.5,C.black);
+// new kitchen scenario: counter + bar open to the living room
+curTag='knew';
+W(g,2.16,2.76,2.0,4.95,0,.88,'#a47f5a'); box(g,2.14,2.78,2.0,4.95,.88,.92,'#e8e4dc');
+box(g,2.25,2.7,3.0,3.6,.92,.935,C.black); box(g,2.3,2.7,4.4,4.85,.9,.93,'#b7bcbf'); cyl(g,2.6,4.62,.02,.92,1.25,C.black,8);
+box(g,2.16,2.5,2.0,4.95,1.5,2.2,'#e8e4dc');
+W(g,2.76,4.3,4.4,5.0,0,.9,'#a47f5a'); box(g,2.76,4.3,4.4,5.35,.9,.95,'#e8e4dc');
+[3.05,3.55,4.05].forEach(x=>{ cyl(g,x,5.65,.18,.7,.76,C.oak,20); cyl(g,x,5.65,.03,0,.7,C.black,8); });
+curTag='';
+lamp(g,3.3,3.6,H); lamp(g,3.72,1.25,H); lamp(g,2.55,6.95,H);
+W(g,4.7,5.14,1.95,2.45,0,1.9,C.white);
+box(g,3.1,4.95,.02,.06,.3,2.3,'#efe9df',{transparent:true,opacity:.55});
+box(g,.1,.3,9.5,9.58,0,2.45,C.linen); box(g,2.75,2.95,9.5,9.58,0,2.45,C.linen);
+ceiling(0,-.2,5.34,-.2,9.8,H);
+L(0,'ورودی','۱٫۲ × ۵',1.6,1.6); L(0,'توالت','',.45,1.7); L(0,'ناهارخوری','۲٫۸ × ۲٫۵',3.72,1.25);
+L(0,'آشپزخانه','',3.3,3.7); L(0,'نشیمن','۵٫۱ × ۴٫۴',2.6,7.3); L(0,'گلخانه','۵ × ۳٫۱',2.5,11.4);
+})();
+
+/* ---------- FLOOR 1 structure ---------- */
+(function(){
+curF=1; const g=floors[1], H=2.5;
+box(g,-.2,5.34,-.2,9.7,-.2,0,C.lam,{roughness:.7});
+box(g,0,2.05,0,2.37,0,.012,C.bath); box(g,.25,2.05,0,.85,0,.016,'#b9a88f');
+W(g,-.2,0,-.2,9.7,0,H,C.ext); W(g,5.14,5.34,-.2,9.7,0,H,C.ext);
+wallX(g,-.2,5.34,-.2,0,H,C.ext,[[.64,1.14,1.3,2.0],[2.75,4.36,.9,2.2]]);
+wallX(g,-.2,5.34,9.5,9.7,H,C.ext,[[1.07,1.86,.9,2.2],[3.36,4.79,.9,2.2]]);
+wallD(g,2.05,2.16,0,9.5,H,C.wall,[[2.84,3.45],[3.85,4.6]]);
+wallX(g,0,2.05,2.37,2.47,H,C.wall,[[1.14,1.9]]);
+wallX(g,0,2.05,4.94,5.04,H,C.wall,[[1.2,2.0]]);
+W(g,2.16,5.14,3.49,3.67,0,H,C.wall);
+stairs(g,0,.96,2.47,4.71,2.7,11); W(g,.96,1.0,2.6,4.9,0,1.0,C.rail);
+W(g,0,.8,.85,1.0,0,1.1,C.bath); box(g,.8,1.6,.85,.9,0,2.0,'glass');
+cyl(g,1.2,.35,.12,2.1,2.13,C.black); box(g,1.18,1.22,.0,.35,2.13,2.16,C.black);
+box(g,0,.2,.05,.8,.2,1.4,C.white);
+W(g,.2,.55,1.0,1.55,.3,.45,C.dark);
+W(g,1.55,2.05,1.1,2.15,.35,.85,C.oak);
+cyl(g,1.78,1.38,.17,.85,.97,C.black); cyl(g,1.78,1.88,.17,.85,.97,C.black);
+box(g,2.0,2.04,1.15,2.1,1.2,1.9,'#cfd8dc');
+box(g,0,.05,1.7,2.2,.3,1.5,C.black);
+box(g,1.0,1.9,9.42,9.5,.12,.6,C.white);
+W(g,3.0,5.14,3.67,4.27,0,2.25,C.white);
+[3.53,4.07,4.61].forEach(x=>box(g,x,x+.02,4.27,4.29,.9,1.4,C.black));
+box(g,3.5,4.6,9.42,9.5,.12,.6,C.white);
+box(g,3.2,3.4,9.42,9.48,0,2.4,C.linen); box(g,4.75,4.95,9.42,9.48,0,2.4,C.linen);
+fan(g,3.65,6.8,H);
+W(g,3.6,5.14,2.89,3.49,0,2.25,C.white);
+box(g,2.9,4.2,0,.08,.12,.6,C.white);
+lamp(g,1.0,7.2,H,.5);
+ceiling(1,-.2,5.34,-.2,9.7,H);
+L(1,'حمام','موجود',1.0,1.6); L(1,'اتاق کار','۲٫۱ × ۴٫۴',1.0,7.0);
+L(1,'اتاق خواب اصلی','۳ × ۵٫۸',3.65,5.0); L(1,'اتاق مهمان','۳ × ۳٫۵',3.4,2.45);
+})();
+
+/* ---------- FLOOR 2 structure ---------- */
+(function(){
+curF=2; const g=floors[2], H=2.5, D=4.67;
+box(g,-.2,5.34,-.2,D+.2,-.2,0,C.lam,{roughness:.7});
+box(g,-.2,5.44,D+.2,9.43,-.2,0,C.terr);
+W(g,-.2,0,-.2,D+.2,0,H,C.ext); W(g,5.14,5.34,-.2,D+.2,0,H,C.ext);
+wallX(g,-.2,5.34,-.2,0,H,C.ext,[[.46,1.81,1.0,2.1],[1.95,4.65,.9,2.1]]);
+wallX(g,-.2,5.34,D,D+.2,H,C.ext,[[.89,1.42,1.3,2.0],[2.23,3.15,.05,2.1],[3.15,3.65,.02,2.1],[3.65,4.53,.05,2.1]]);
+// fixed glass panels beside the terrace door block walking
+colliders[2].push([2.23,3.15,D,D+.2],[3.65,4.53,D,D+.2]);
+wallD(g,1.84,1.95,0,D,H,C.wall,[[.57,1.25],[3.6,4.46]]);
+W(g,1.95,5.14,1.53,1.64,0,H,C.wall);
+W(g,0,1.17,2.32,2.46,0,H,C.wall);
+box(g,0,.92,2.46,4.67,-.19,.005,'#6a6660'); colliders[2].push([0,.92,2.46,4.67]);
+W(g,.92,.96,2.46,4.2,0,1.0,C.rail);
+W(g,.02,.67,.95,1.6,0,.85,C.white); W(g,.02,.67,1.65,2.29,0,.85,C.white);
+cyl(g,.4,1.27,.2,.42,.44,'#9aa0a4'); cyl(g,.4,1.97,.2,.42,.44,'#9aa0a4');
+box(g,.02,.4,1.0,1.5,1.3,2.0,C.white); box(g,.02,.6,1.65,2.29,1.2,2.2,C.white);
+box(g,0,.05,2.0,2.25,1.4,1.8,'#d0c9b8');
+W(g,2.3,2.85,1.64,2.2,0,.9,C.white);
+fan(g,3.6,3.1,H);
+W(g,4.54,5.14,.05,1.53,0,2.2,C.white); W(g,2.8,4.5,1.0,1.53,0,2.2,C.white);
+W(g,2.8,4.0,.05,.45,0,.45,C.oak); box(g,2.0,2.04,.05,.55,.4,2.0,'#cfd8dc');
+W(g,-.2,-.14,D+.2,9.43,0,1.0,C.rail); W(g,5.38,5.44,D+.2,9.43,0,1.0,C.rail); W(g,-.2,5.44,9.37,9.43,0,1.0,C.rail);
+ceiling(2,-.2,5.34,-.2,D+.2,H);
+L(2,'رختشویی','',.9,1.3); L(2,'اتاق لباس','۳٫۲ × ۱٫۶',3.5,.75);
+L(2,'لانج','۳٫۲ × ۳',3.5,3.3); L(2,'تراس','۵٫۲ × ۴٫۵',2.6,6.3);
+})();
+
+/* ---------- materials that the person can recolor ---------- */
+const wallMat = mat(C.wall), floorMat = mat(C.lam,{roughness:.7});
+function shadeCyl(g,x,d,r1,r2,y0,y1){ const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,y1-y0,18,1,true),shadeMat); m.position.set(x-CX,(y0+y1)/2,-(d-CZ)); g.add(m); }
+function lampMark(g,x,y,d,power){ const o=new THREE.Object3D(); o.position.set(x-CX,y,-(d-CZ)); o.userData.lamp=power||1; g.add(o); }
+const rugMat = col => mat(col,{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+function rug(g,x0,x1,d0,d1,col){ const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,.012,d1-d0),rugMat(col)); m.position.set((x0+x1)/2-CX,.02,-((d0+d1)/2-CZ)); m.receiveShadow=true; g.add(m); }
+
+/* ---------- furniture catalog (built facing the street; back toward the garden) ---------- */
+function sofa(g,w,col,dp){ dp=dp||.9;
+  box(g,0,w,0,dp,0,.42,col); box(g,0,w,dp-.2,dp,.42,.82,col);
+  box(g,0,.15,0,dp,.42,.62,col); box(g,w-.15,w,0,dp,.42,.62,col);
+  const n=Math.max(1,Math.round((w-.3)/.65)); const cw=(w-.4)/n; for(let i=0;i<n;i++){ const x=.2+i*cw; box(g,x+.04,x+cw-.04,dp-.32,dp-.2,.42,.75,C.linen); }
+}
+function armchairB(g,col){ box(g,0,.75,0,.75,0,.42,col); box(g,0,.75,.6,.75,.42,.8,col); box(g,0,.12,0,.75,.42,.6,col); box(g,.63,.75,0,.75,.42,.6,col); }
+const CAT = {
+  sofa_l:{n:'کاناپه‌ی L',c:'seat',b:g=>{ box(g,0,3.0,0,.9,0,.42,C.olive); box(g,0,3.0,.7,.9,.42,.82,C.olive); box(g,0,.15,0,.9,.42,.62,C.olive);
+    box(g,2.05,3.0,-.95,0,0,.42,C.olive); box(g,2.85,3.0,-.95,0,.42,.62,C.olive);
+    [[.3,.75],[1.0,1.45],[1.9,2.35]].forEach(p=>box(g,p[0],p[1],.58,.7,.42,.78,C.linen)); }},
+  sofa3:{n:'کاناپه‌ی سه‌نفره',c:'seat',b:g=>sofa(g,2.2,C.olive)},
+  sofa2:{n:'کاناپه‌ی دونفره',c:'seat',b:g=>sofa(g,1.6,C.cognac)},
+  sofa_lin:{n:'کاناپه‌ی کتان روشن',c:'seat',b:g=>sofa(g,2.0,'#d9cfbf')},
+  armchair:{n:'مبل تک بوکله',c:'seat',b:g=>armchairB(g,C.boucle)},
+  armchair_c:{n:'مبل تک چرمی',c:'seat',b:g=>armchairB(g,C.cognac)},
+  pouf:{n:'پوف',c:'seat',b:g=>cyl(g,0,0,.28,0,.4,C.jute,18)},
+  daybed:{n:'کاناپه‌تخت',c:'seat',b:g=>{ box(g,0,2.0,0,.9,0,.45,C.linen); box(g,0,2.0,.72,.9,.45,.85,C.olive); }},
+  coffee_round:{n:'میز جلومبلی گرد',c:'table',b:g=>{ cyl(g,0,0,.45,.36,.4,C.oak,36); cyl(g,0,0,.3,0,.36,C.dark,24); }},
+  coffee_rect:{n:'میز جلومبلی مستطیل',c:'table',b:g=>{ box(g,0,1.2,0,.6,.36,.4,C.oak); box(g,.05,1.15,.05,.55,0,.36,C.dark); }},
+  side_table:{n:'میز عسلی',c:'table',b:g=>cyl(g,0,0,.2,0,.5,C.oak,20)},
+  dining_round4:{n:'میز گرد چهارنفره',c:'table',b:g=>{ cyl(g,0,0,.56,.72,.76,C.oak,40); cyl(g,0,0,.07,0,.72,C.dark,12); cyl(g,0,0,.28,0,.03,C.dark,24);
+    chair(g,0,-.8,Math.PI); chair(g,0,.8,0); chair(g,-.82,0,Math.PI/2); chair(g,.82,0,-Math.PI/2); }},
+  dining_rect4:{n:'میز مستطیل چهارنفره',c:'table',b:g=>{ box(g,-.7,.7,-.4,.4,.72,.76,C.oak); [[-.65,-.35],[.6,-.35],[-.65,.3],[.6,.3]].forEach(p=>box(g,p[0],p[0]+.05,p[1],p[1]+.05,0,.72,C.dark));
+    [-.35,.35].forEach(x=>{ chair(g,x,-.68,Math.PI); chair(g,x,.68,0); }); }},
+  dining_rect6:{n:'میز شش‌نفره',c:'table',b:g=>{ box(g,-.9,.9,-.45,.45,.72,.77,'#a7743f'); [[-.82,-.38],[.78,-.38],[-.82,.34],[.78,.34]].forEach(p=>box(g,p[0],p[0]+.05,p[1],p[1]+.05,0,.72,C.dark));
+    [-.6,0,.6].forEach(x=>{ chair(g,x,-.72,Math.PI,C.dark); chair(g,x,.72,0,C.dark); }); }},
+  bistro2:{n:'میز صبحانه دونفره',c:'table',b:g=>{ cyl(g,0,0,.4,.72,.75,C.white,30); cyl(g,0,0,.05,0,.72,C.black,10); chair(g,0,-.65,Math.PI,C.oak); chair(g,0,.65,0,C.oak); }},
+  desk_set:{n:'میز کار و صندلی',c:'table',b:g=>{ box(g,0,1.4,.5,1.05,.72,.76,C.oak); box(g,.02,.06,.52,1.03,0,.72,C.dark); box(g,1.34,1.38,.52,1.03,0,.72,C.dark);
+    box(g,.45,.95,.92,.96,.8,1.15,C.black); chair(g,.7,.25,Math.PI,C.dark); }},
+  tv_unit:{n:'کنسول و تلویزیون',c:'store',b:g=>{ box(g,0,2.0,0,.4,0,.5,C.oak); box(g,.35,1.65,.4,.45,.95,1.7,C.black); }},
+  bookcase:{n:'کتابخانه',c:'store',b:g=>{ box(g,0,1.4,0,.35,0,2.0,C.oak);
+    ['#7a7d5a','#9a5a32','#4f7aa6','#cdb79a'].forEach((col,i)=>box(g,.08+i*.05,1.3-i*.1,-.01,.02,.3+i*.45,.58+i*.45,col)); }},
+  sideboard:{n:'بوفه‌ی کوتاه',c:'store',b:g=>box(g,0,1.6,0,.45,0,.8,C.oak)},
+  wardrobe:{n:'کمد لباس',c:'store',b:g=>{ box(g,0,1.2,0,.6,0,2.2,C.white); box(g,.59,.61,-.01,0,.9,1.4,C.black); }},
+  bed160:{n:'تخت دونفره بزرگ',c:'bed',b:g=>{ box(g,0,1.6,0,2.0,0,.32,C.cognac); box(g,.04,1.56,.04,1.96,.32,.55,C.linen); box(g,0,1.6,0,1.2,.55,.6,'#e7dfd2');
+    box(g,0,1.6,2.0,2.14,0,1.15,C.cognac); box(g,.15,.7,1.6,1.95,.55,.7,C.jute); box(g,.9,1.45,1.6,1.95,.55,.7,C.jute); }},
+  bed140:{n:'تخت دونفره کوچک',c:'bed',b:g=>{ box(g,0,1.4,0,2.0,0,.3,C.oak); box(g,.04,1.36,.04,1.96,.3,.5,C.linen); box(g,0,1.4,0,1.1,.5,.55,'#d9cbb5'); box(g,0,1.4,2.0,2.12,0,1.0,C.oak); }},
+  bed90:{n:'تخت یک‌نفره',c:'bed',b:g=>{ box(g,0,.9,0,2.0,0,.3,C.white); box(g,.03,.87,.03,1.97,.3,.5,C.linen); box(g,0,.9,2.0,2.08,0,.9,C.white); }},
+  nightstand:{n:'پاتختی با چراغ',c:'bed',b:g=>{ box(g,0,.45,0,.45,0,.55,C.oak); cyl(g,.22,.22,.03,.55,.68,C.dark,8); shadeCyl(g,.22,.22,.09,.13,.66,.86); lampMark(g,.22,.75,.22,.55); }},
+  rug_big:{n:'فرش بزرگ',c:'decor',b:g=>rug(g,0,3.0,0,2.4,C.jute)},
+  rug_small:{n:'فرش کوچک',c:'decor',b:g=>rug(g,0,1.6,0,1.0,C.jute)},
+  rug_round:{n:'فرش گرد',c:'decor',b:g=>{ const m=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.012,40),rugMat('#d8cfc0')); m.position.set(-CX,.02,CZ); m.receiveShadow=true; g.add(m); }},
+  plant_big:{n:'گیاه بزرگ',c:'decor',b:g=>plant(g,0,0,1.2)},
+  plant_small:{n:'گیاه کوچک',c:'decor',b:g=>plant(g,0,0,.8)},
+  floor_lamp:{n:'آباژور ایستاده',c:'decor',b:g=>{ cyl(g,0,0,.015,0,1.5,C.black,6); shadeCyl(g,0,0,.13,.2,1.42,1.7); cyl(g,0,0,.16,0,.03,C.black,16); lampMark(g,0,1.45,0,1.0); }},
+  stove:{n:'بخاری برقی',c:'decor',b:g=>{ box(g,0,.45,0,.35,0,.7,C.dark); box(g,.08,.37,-.02,0,.15,.5,'#e3742f',{emissive:'#e3742f',emissiveIntensity:.8}); lampMark(g,.22,.35,-.25,.6); }},
+  outdoor_l:{n:'مبل L بیرونی',c:'out',b:g=>{ box(g,.25,.9,6.6,9.1,0,.4,C.dark); box(g,.25,.9,6.6,9.1,.4,.48,C.linen); box(g,.25,.4,6.6,9.1,.48,.85,C.dark);
+    box(g,.9,2.6,8.45,9.1,0,.4,C.dark); box(g,.9,2.6,8.45,9.1,.4,.48,C.linen); box(g,.9,2.6,8.95,9.1,.48,.85,C.dark); }},
+  outdoor_table:{n:'میز بیرونی',c:'out',b:g=>{ box(g,0,.9,0,.8,.36,.4,C.oak); box(g,.05,.85,.05,.75,0,.36,C.dark); }},
+  lounger:{n:'تخت آفتاب',c:'out',b:g=>{ box(g,0,.65,0,2.0,0,.3,C.oak); box(g,0,.65,0,.4,.3,.65,C.oak); }},
+  parasol:{n:'چتر',c:'out',b:g=>{ cyl(g,0,0,.02,0,2.2,C.dark,6); cyl(g,0,0,.25,0,.06,C.dark,16);
+    const um=new THREE.Mesh(new THREE.ConeGeometry(1.0,.35,8,1,true),mat(C.linen,{side:THREE.DoubleSide,transparent:true,opacity:.8})); um.position.set(-CX,2.2,CZ); g.add(um); }},
+  planter:{n:'فلاورباکس',c:'out',b:g=>{ box(g,0,1.3,0,.35,0,.5,C.oak); plant(g,.3,.17,.9); plant(g,1.0,.17,1.0); }},
+  storage_box:{n:'صندوق کوسن',c:'out',b:g=>box(g,0,.6,0,.5,0,.6,'#cfc8bb')},
+};
+const CATS=[['custom','وسایل ساخت خودتان'],['seat','مبل و کاناپه'],['table','میز'],['bed','خواب'],['store','قفسه و کمد'],['decor','فرش، گیاه، نور'],['out','فضای باز']];
+
+/* ---------- custom items from real dimensions ---------- */
+const KINDS={box:'جعبه (کمد، قفسه، بوفه)',sofa:'کاناپه یا مبل',table:'میز مستطیل',round:'میز گرد',bed:'تخت',rug:'فرش'};
+function customBuilder(o){
+  const w=o.w/100, dp=o.dp/100, h=o.h/100, col=o.col;
+  return g=>{
+    if(o.kind==='box') box(g,0,w,0,dp,0,h,col);
+    else if(o.kind==='sofa'){ box(g,0,w,0,dp,0,.42,col); box(g,0,w,dp-.2,dp,.42,Math.max(.6,h),col);
+      if(w>1) { box(g,0,.14,0,dp,.42,.62,col); box(g,w-.14,w,0,dp,.42,.62,col); } }
+    else if(o.kind==='table'){ box(g,0,w,0,dp,h-.04,h,col); [[0,0],[w-.05,0],[0,dp-.05],[w-.05,dp-.05]].forEach(p=>box(g,p[0],p[0]+.05,p[1],p[1]+.05,0,h-.04,C.dark)); }
+    else if(o.kind==='round'){ cyl(g,0,0,w/2,h-.04,h,col,40); cyl(g,0,0,.06,0,h-.04,C.dark,12); cyl(g,0,0,Math.min(.3,w/4),0,.03,C.dark,24); }
+    else if(o.kind==='bed'){ box(g,0,w,0,dp-.1,0,.3,col); box(g,.03,w-.03,.03,dp-.13,.3,.5,C.linen); box(g,0,w,dp-.1,dp,0,Math.max(.6,h),col); }
+    else rug(g,0,w,0,dp,col);
+  };
+}
+let customs=[];
+function registerCustom(o){ CAT[o.id]={n:o.n,c:'custom',b:customBuilder(o),custom:o}; }
+
+/* ---------- pieces ---------- */
+const pieces=[];
+function buildGroup(t){
+  const def=CAT[t]; const grp=new THREE.Group(); def.b(grp); grp.updateMatrixWorld(true);
+  const bb=new THREE.Box3().setFromObject(grp);
+  const cx=(bb.min.x+bb.max.x)/2, cz=(bb.min.z+bb.max.z)/2;
+  grp.children.forEach(c=>{ c.position.x-=cx; c.position.z-=cz; });
+  grp.userData={w:bb.max.x-bb.min.x, dep:bb.max.z-bb.min.z, h:bb.max.y};
+  return grp;
+}
+function makePiece(pl){
+  if(!CAT[pl.t]) return null;
+  const grp=buildGroup(pl.t); grp.userData.pl=pl;
+  grp.position.set(pl.x-CX,0,-(pl.d-CZ)); grp.rotation.y=pl.r*Math.PI/180;
+  grp.traverse(o=>{ if(o.userData && o.userData.lamp){ const e=addLamp(o,0,0,0,pl.f,o.userData.lamp); e.piece=grp; } });
+  floors[pl.f].add(grp); pieces.push(grp); if(window.__lampsChanged) window.__lampsChanged(); return grp;
+}
+function removePiece(p){ if(p.parent) p.parent.remove(p); const i=pieces.indexOf(p); if(i>=0) pieces.splice(i,1);
+  for(let k=lampLights.length-1;k>=0;k--) if(lampLights[k].piece===p) lampLights.splice(k,1); }
+function pieceRect(p){ p.updateMatrixWorld(true); const b=new THREE.Box3().setFromObject(p); return [b.min.x+CX,b.max.x+CX,CZ-b.max.z,CZ-b.min.z]; }
+const isRug = t => /^rug/.test(t) || (CAT[t]&&CAT[t].custom&&CAT[t].custom.kind==='rug');
+
+/* ---------- rooms ---------- */
+const ROOM={
+ hall:[0,1.02,2.2,0,4.95,'ورودی'], dining:[0,2.3,5.14,0,2.48,'ناهارخوری'], kitchen:[0,2.16,5.14,2.48,4.95,'آشپزخانه'],
+ living:[0,0,5.14,5.15,9.6,'نشیمن'], serre:[0,.1,5.05,9.8,12.92,'گلخانه'], garden:[0,0,5.14,12.97,17.5,'حیاط'],
+ bath:[1,0,2.05,0,2.37,'حمام'], study:[1,0,2.05,5.04,9.5,'اتاق کار'], master:[1,2.16,5.14,3.67,9.5,'اتاق خواب اصلی'], guest:[1,2.16,5.14,0,3.49,'اتاق مهمان'],
+ laundry:[2,0,1.84,0,2.32,'رختشویی'], closet:[2,1.95,5.14,0,1.53,'اتاق لباس'], lounge:[2,1.95,5.14,1.64,4.67,'لانج'], terrace:[2,-.14,5.38,4.87,9.37,'تراس']
+};
+function roomOf(f,x,d){ for(const k in ROOM){ const r=ROOM[k]; if(r[0]===f && x>=r[1] && x<=r[2] && d>=r[3] && d<=r[4]) return k; } return ''; }
+
+/* ---------- ready-made layouts per room ---------- */
+const P=(t,x,d,r)=>({t,x,d,r:r||0});
+const PRESETS={
+ living:[
+  {n:'کاناپه‌ی L کنار دیوار',s:'پیشنهاد اصلی. تلویزیون روی دیوار راست، مسیر آشپزخانه تا گلخانه باز.',
+   p:[P('sofa_l',.975,7.125,90),P('rug_big',2.5,7.2),P('coffee_round',2.55,6.95),P('tv_unit',4.915,7.2,-90),P('armchair',3.1,8.8),P('stove',4.96,9.05,-90),P('floor_lamp',.4,9.25),P('plant_big',3.65,9.3),P('pouf',1.6,6.0)]},
+  {n:'تلویزیون روی دیوار چپ',s:'کاناپه‌ی سه‌نفره وسط اتاق رو به تلویزیون؛ پشت آن راه آشپزخانه به گلخانه است.',
+   p:[P('tv_unit',.225,7.2,90),P('rug_big',2.0,7.2,90),P('sofa3',3.3,7.2,-90),P('coffee_rect',2.1,7.2,90),P('armchair_c',1.3,9.0),P('side_table',3.3,8.55),P('stove',4.96,9.05,-90),P('plant_big',.4,5.6),P('floor_lamp',3.3,5.75)]},
+  {n:'کاناپه رو به گلخانه',s:'کاناپه‌ی L پشت به آشپزخانه و رو به باغ، بدون تلویزیون.',
+   p:[P('sofa_l',2.6,6.6,180),P('rug_round',2.6,8.2),P('coffee_round',2.6,8.2),P('pouf',3.5,8.7),P('pouf',1.7,8.7),P('stove',4.96,9.05,-90),P('floor_lamp',.4,9.25),P('plant_big',3.6,9.3),P('bookcase',.175,7.6,90)]}],
+ serre:[
+  {n:'صبحانه و گوشه‌ی کتاب',s:'میز گرد دونفره سمت چپ، دو مبل روبه‌روی هم سمت راست.',
+   p:[P('bistro2',1.3,11.4),P('armchair',4.27,11.3,180),P('armchair',4.27,12.52),P('side_table',4.27,11.9),P('plant_big',.45,10.2),P('plant_small',.45,12.6),P('plant_big',2.6,12.6)]},
+  {n:'ناهارخوری شش‌نفره',s:'برای مهمانی؛ مثل چیدمان فعلی صاحبخانه.',
+   p:[P('dining_rect6',2.45,11.4),P('plant_big',.45,12.6),P('plant_big',4.7,12.6),P('plant_small',.45,10.2)]},
+  {n:'نشیمن دوم آفتابی',s:'کاناپه‌ی کتان کنار شیشه‌ی چپ و دو مبل روبه‌رو.',
+   p:[P('sofa_lin',.55,11.4,90),P('rug_round',1.95,11.4),P('coffee_round',1.95,11.4),P('armchair',3.15,10.9,-90),P('armchair',3.15,11.9,-90),P('plant_big',4.7,12.6),P('floor_lamp',.35,12.75),P('plant_small',2.6,12.65)]}],
+ dining:[
+  {n:'میز گرد چهارنفره',s:'راحت‌ترین رفت‌وآمد به آشپزخانه.',p:[P('dining_round4',3.72,1.25)]},
+  {n:'میز مستطیل چهارنفره',s:'جای بشقاب بیشتر؛ صندلی‌ها دو طرف.',p:[P('dining_rect4',3.72,1.25),P('plant_small',4.85,.35)]}],
+ master:[
+  {n:'تخت رو به پنجره',s:'تاج تخت روی دیوار راست، کمد جلوی اتاق، مبل مطالعه کنار پنجره.',
+   p:[P('rug_big',3.55,6.8,90),P('bed160',4.05,6.8,-90),P('nightstand',4.84,5.7,-90),P('nightstand',4.84,7.9,-90),P('armchair',2.65,9.05),P('plant_small',4.85,9.2)]},
+  {n:'تخت روی دیوار چپ + میز کار',s:'تاج تخت روی دیوار راهرو؛ میز کار زیر پنجره‌ی عقب.',
+   p:[P('rug_big',3.55,6.8,90),P('bed160',3.23,6.8,90),P('nightstand',2.39,5.6,90),P('nightstand',2.39,8.0,90),P('desk_set',4.07,8.98),P('plant_small',2.45,9.2)]}],
+ study:[
+  {n:'اتاق کار',s:'میز زیر پنجره، کاناپه‌تخت برای مهمان و کتابخانه.',
+   p:[P('rug_small',1.15,6.7,90),P('desk_set',1.05,8.98),P('daybed',.45,6.6,90),P('bookcase',1.875,7.1,-90),P('plant_small',.35,8.3)]},
+  {n:'اتاق خواب یک‌نفره',s:'تخت یک‌نفره زیر پنجره و کمد لباس.',
+   p:[P('bed90',.5,8.46),P('nightstand',1.25,9.22),P('wardrobe',.3,6.2,90),P('bookcase',1.875,7.4,-90),P('rug_small',1.15,7.0,90)]}],
+ guest:[
+  {n:'اتاق مهمان',s:'تخت دونفره‌ی کوچک با تاج روی دیوار راست.',p:[P('rug_small',2.65,2.25,90),P('bed140',4.03,1.15,-90)]},
+  {n:'اتاق کار دوم',s:'میز جلوی پنجره و کاناپه‌تخت.',p:[P('desk_set',3.45,.52,180),P('daybed',4.69,1.85,-90),P('rug_small',3.2,2.0),P('plant_big',2.45,2.1)]}],
+ lounge:[
+  {n:'لانج رو به تراس',s:'کاناپه پشت به دیوار، رو به در شیشه‌ای تراس.',
+   p:[P('sofa3',3.95,2.125,180),P('rug_small',3.7,3.3),P('coffee_round',3.95,3.15),P('bookcase',4.965,3.47,-90),P('pouf',2.3,3.0),P('plant_big',4.85,4.35)]},
+  {n:'گوشه‌ی کار و مطالعه',s:'میز کار، مبل مطالعه و کتابخانه.',
+   p:[P('desk_set',3.95,2.15,180),P('bookcase',4.965,3.47,-90),P('armchair',2.4,2.9,90),P('floor_lamp',4.85,2.0),P('rug_round',3.6,3.4),P('plant_big',4.85,4.35)]}],
+ terrace:[
+  {n:'لانژ و آفتاب',s:'مبل L، دو تخت آفتاب و چتر.',
+   p:[P('outdoor_l',1.425,7.85),P('rug_round',1.75,7.5),P('outdoor_table',1.75,7.5),P('lounger',4.025,7.3),P('lounger',4.825,7.3),P('parasol',4.4,8.85),P('planter',3.45,9.175),P('storage_box',4.9,5.25),P('plant_big',.3,5.2)]},
+  {n:'ناهار در تراس',s:'میز شش‌نفره زیر چتر و دو تخت آفتاب.',
+   p:[P('dining_rect6',1.6,7.4),P('parasol',1.6,7.4),P('lounger',4.025,7.3),P('lounger',4.825,7.3),P('planter',3.45,9.175),P('plant_big',.3,5.2)]}]
+};
+function defaultLayout(){
+  const out=[]; Object.keys(PRESETS).forEach(room=>{ const f=ROOM[room][0]; PRESETS[room][0].p.forEach(p=>out.push(Object.assign({},p,{f}))); }); return out;
+}
+
+/* ---------- state & storage ---------- */
+const KEY='home3d-state-v4', SAVED='home3d-saved-v4';
+try{ // carry over data saved by the earlier version of this page
+  if(!localStorage.getItem(KEY)){ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i);
+    if(/-state-v3$/.test(k)) localStorage.setItem(KEY,localStorage.getItem(k)); if(/-saved-v3$/.test(k)) localStorage.setItem(SAVED,localStorage.getItem(k)); } }
+}catch(e){}
+const look={style:'warm', wall:null, floor:null, scen:0};
+function stateNow(){ return {v:4, list:pieces.map(p=>Object.assign({},p.userData.pl)), style:look.style, wall:look.wall, floor:look.floor, scen:look.scen, custom:customs.slice()}; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(stateNow())); }catch(e){} }
+const STYLES={
+ warm:{n:'مدرن گرم',s:'زیتونی، کنیاکی و بلوط',c:{olive:'#7a7d5a',cognac:'#9a5a32',linen:'#efe9df',oak:'#b8895a',jute:'#cdb79a',boucle:'#ebe6dc',wall:'#efe9e0',floor:'#d8c3a1'}},
+ scandi:{n:'اسکاندیناوی',s:'روشن، طوسی و چوب توس',c:{olive:'#bdbbb5',cognac:'#c9a27a',linen:'#f6f4f0',oak:'#e2cba8',jute:'#ece6dc',boucle:'#f3f1ec',wall:'#f6f4f0',floor:'#e4dccd'}},
+ japandi:{n:'ژاپندی',s:'بژ، چوب تیره، آرام',c:{olive:'#b8ab95',cognac:'#5e4030',linen:'#ece4d6',oak:'#9c7752',jute:'#d2c2a6',boucle:'#e6ddcf',wall:'#e6dccb',floor:'#c49a6c'}},
+ green:{n:'طبیعی و سبز',s:'سبز جنگلی و دیوار مریمی',c:{olive:'#55664a',cognac:'#8a5a3c',linen:'#efe9df',oak:'#a8825c',jute:'#c9b994',boucle:'#e9e4d6',wall:'#c9d1bf',floor:'#c49a6c'}},
+ classic:{n:'کلاسیک تیره',s:'سرمه‌ای، چرم تیره، گردو',c:{olive:'#34405a',cognac:'#5a2e1f',linen:'#e8e0d0',oak:'#6b4a33',jute:'#a48a68',boucle:'#d8cfbf',wall:'#d4cec6',floor:'#8a6446'}}
+};
+function setLook(o){
+  Object.assign(look,o||{}); const st=STYLES[look.style]||STYLES.warm;
+  Object.assign(theme,st.c); if(look.wall) theme.wall=look.wall; if(look.floor) theme.floor=look.floor;
+  applyTheme(); for(const k in thumbsCache) delete thumbsCache[k];
+}
+const thumbsCache={};
+function loadState(st){
+  (st.custom||[]).forEach(o=>{ if(!customs.find(c=>c.id===o.id)){ customs.push(o); } registerCustom(o); });
+  setLook({style:st.style||'warm', wall:st.style?st.wall:(st.wall&&st.wall!==C.wall?st.wall:null), floor:st.style?st.floor:(st.floor&&st.floor!==C.lam?st.floor:null)});
+  if(window.__setScenario) window.__setScenario(st.scen||0,true); else look.scen=st.scen||0;
+  pieces.slice().forEach(removePiece); (st.list||[]).forEach(pl=>makePiece(Object.assign({},pl)));
+}
+function readSaved(){ try{ return JSON.parse(localStorage.getItem(SAVED)||'[]'); }catch(e){ return []; } }
+function writeSaved(a){ try{ localStorage.setItem(SAVED, JSON.stringify(a)); return true; }catch(e){ return false; } }
+(function init(){
+  let st=null; try{ st=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
+  if(st && st.list && st.list.length) loadState(st); else loadState({list:defaultLayout()});
+})();
+function applyPreset(room, idx){
+  const f=ROOM[room][0];
+  pieces.filter(p=>p.userData.pl.f===f && roomOf(f,p.userData.pl.x,p.userData.pl.d)===room).forEach(removePiece);
+  PRESETS[room][idx].p.forEach(pl=>makePiece(Object.assign({},pl,{f})));
+  save();
+}
+const ROOMS={
+ 0:{t:'همکف',r:[
+  ['ورودی','۱٫۲ × ۵ متر','کفش‌کن چوبی کنار دیوار، جالباسی دیواری، فرش راهرویی کنفی و دو چراغ آویز. در کمد کنتور، توالت و کمد زیر پله از همین راهرو باز می‌شوند.'],
+  ['ناهارخوری جلو','۲٫۸ × ۲٫۵ متر','میز گرد بلوط ۱۱۰ سانتی با ۴ صندلی چرم کنیاکی و آویز کنفی. پشت هر صندلی دست‌کم ۲۰ سانت تا دیوار جا می‌ماند. شاترهای پنجره و ویترین گوشه سر جایشان هستند.'],
+  ['آشپزخانه','موجود','کابینت L سفید با صفحه‌ی تیره، اجاق روی دیوار چپ، سینک در گوشه و کابینت‌های بلند فر و یخچال روی دیوار راست. فقط یک آویز گرم اضافه شده.'],
+  ['نشیمن','۵٫۱ × ۴٫۴ متر','کاناپه‌ی L زیتونی پشت به دیوار چپ، دور از ورودی راهرو. میز جلومبلی گرد بلوط، فرش بزرگ کنفی، تلویزیون روی کنسول چوبی دیوار راست و بخاری برقی کنار در. مسیر آشپزخانه تا در گلخانه کاملاً باز می‌ماند. در کشویی چوبی بین آشپزخانه و نشیمن همان در فعلی است.'],
+  ['گلخانه (serre)','۵ × ۳٫۱ متر','میز گرد صبحانه با دو صندلی سمت چپ، دو مبل بوکله‌ی روبه‌روی هم با میز کوچک سمت راست، و گیاه‌های بزرگ در گوشه‌ها.']]},
+ 1:{t:'طبقه اول',r:[
+  ['اتاق خواب اصلی','۳ × ۵٫۸ متر','کمد سفید سرتاسری روی دیوار جلویی، کنار در. تخت ۱۶۰ با تاج چرمی کنیاکی روی دیوار راست. کنار تخت حدود ۹۰ سانت راه باز می‌ماند. دو پاتختی چوبی با چراغ کنفی، مبل مطالعه زیر پنجره، پرده‌ی کتان و پنکه‌ی سقفی.'],
+  ['اتاق کار','۲٫۱ × ۴٫۴ متر','میز کار زیر پنجره‌ی عقب، کاناپه‌تخت روی دیوار چپ برای مهمان، و قفسه‌ی کتاب روی دیوار راست، بیرون از مسیر باز شدن در.'],
+  ['اتاق مهمان','۳ × ۳٫۵ متر','تخت ۱۴۰ با تاج روی دیوار راست، کمد سفید روی دیوار عقب کنار در، و یک پاتختی. بین تخت و کمد یک متر راه هست.'],
+  ['حمام','موجود، نوساز ۲۰۲۱','دوش جلوی پنجره با شیشه، توالت دیواری پشت دیوارک کاشی، روشویی دوقلوی کاسه‌ای روی کابینت چوبی و حوله‌گرم‌کن.']]},
+ 2:{t:'طبقه دوم و تراس',r:[
+  ['لانج','۳٫۲ × ۳ متر','کاناپه‌ی زیتونی پشت به دیوار، رو به در شیشه‌ای تراس. میز گرد کوچک، کتابخانه‌ی چوبی روی دیوار راست، پوف کنفی و پنکه‌ی سقفی. کمد کوتاه موجود گوشه‌ی اتاق می‌ماند.'],
+  ['اتاق لباس','۳٫۲ × ۱٫۶ متر','کمدهای سفید روی دیوار راست و دیوار عقب، نیمکت زیر پنجره و آینه‌ی قدی کنار در.'],
+  ['رختشویی','موجود','ماشین لباسشویی و خشک‌کن کنار هم، پکیج روی دیوار، کابینت بالا و اینورتر پنل‌های خورشیدی.'],
+  ['تراس','۵٫۲ × ۴٫۵ متر','مبل L بیرونی در گوشه‌ی چپ عقب، میز چوبی روی فرش بیرونی، دو تخت آفتاب سمت راست، دور از مسیر در. چتر، فلاورباکس کنار نرده و جعبه‌ی نگهداری کوسن.']]}
+};
+
+/* ---------- elements & state ---------- */
+const $=id=>document.getElementById(id);
+const roomsEl=$('rooms'), titleEl=$('floorTitle'), hint=$('hint'), selEl=$('sel'), selName=$('selName'), selWarn=$('selWarn'), selNote=$('selNote');
+const joy=$('joy'), knob=$('knob'), updown=$('updown'), tools=$('tools'), sheet=$('sheet'), sheetBody=$('sheetBody'), editBtn=$('editBtn'), measureBtn=$('measureBtn');
+let floorSel='0', view='3d', editOn=false, measureOn=false, selected=null, helper=null;
+const FLOORNAME=['همکف','طبقه‌ی اول','طبقه‌ی دوم'];
+const curFloor=()=>floorSel==='all'?0:+floorSel;
+const m2=n=>fa(n.toFixed(2));
+
+function renderRooms(){
+  const keys = floorSel==='all' ? ['0','1','2'] : [floorSel];
+  titleEl.textContent = floorSel==='all' ? 'همه‌ی طبقات' : ROOMS[floorSel].t;
+  roomsEl.innerHTML='';
+  keys.forEach(k=>ROOMS[k].r.forEach(r=>{
+    const d=el('div','room'), h=el('h3','',r[0]); h.appendChild(el('span','',r[1])); d.appendChild(h); d.appendChild(el('p','',r[2])); roomsEl.appendChild(d);
+  }));
+}
+function setHint(){
+  hint.textContent = view==='walk' ? 'دایره را بکشید تا راه بروید؛ انگشت روی تصویر برای نگاه کردن'
+    : editOn ? 'وسیله را بکشید تا جابه‌جا شود؛ برای انتخاب رویش بزنید'
+    : 'روی هر وسیله بزنید تا اندازه‌ها و گزینه‌ها را ببینید';
+}
+const pressed=(sel,btn)=>document.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed',x===btn));
+function el(tag,cls,txt){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!==undefined) e.textContent=txt; return e; }
+
+/* ---------- small text sprites & measuring lines ---------- */
+function tag(text,bg){
+  const cv=document.createElement('canvas'); cv.width=256; cv.height=96; const cx=cv.getContext('2d');
+  cx.font='700 50px Vazirmatn, Tahoma, sans-serif'; const w=Math.min(250,cx.measureText(text).width+36), X=(256-w)/2;
+  cx.fillStyle=bg; cx.beginPath(); cx.moveTo(X+24,10); cx.arcTo(X+w,10,X+w,86,24); cx.arcTo(X+w,86,X,86,24); cx.arcTo(X,86,X,10,24); cx.arcTo(X,10,X+w,10,24); cx.fill();
+  cx.fillStyle='#fff'; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(text,128,52);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false,transparent:true}));
+  sp.scale.set(1.05,.39,1); sp.renderOrder=12; return sp;
+}
+function dimLine(g,x0,d0,x1,d1,text,col,y){
+  y=y||.06; const len=Math.hypot(x1-x0,d1-d0); if(len<.05) return;
+  const horiz=Math.abs(d1-d0)<1e-6, m=new THREE.MeshBasicMaterial({color:col,depthTest:false});
+  const line=new THREE.Mesh(new THREE.BoxGeometry(horiz?len:.025,.01,horiz?.025:len),m);
+  line.position.set((x0+x1)/2-CX,y,-((d0+d1)/2-CZ)); line.renderOrder=11; g.add(line);
+  [[x0,d0],[x1,d1]].forEach(p=>{ const t=new THREE.Mesh(new THREE.BoxGeometry(horiz?.025:.2,.01,horiz?.2:.025),m); t.position.set(p[0]-CX,y,-(p[1]-CZ)); t.renderOrder=11; g.add(t); });
+  const s=tag(text,col); s.position.set((x0+x1)/2-CX,y+.25,-((d0+d1)/2-CZ)); g.add(s);
+}
+const measureG=[0,1,2].map(f=>{ const g=new THREE.Group(); g.visible=false; floors[f].add(g); return g; });
+Object.values(ROOM).forEach(r=>{
+  const [f,x0,x1,d0,d1]=r; if(f===0 && d0>12) return; const g=measureG[f];
+  if(x1-x0>1.3) dimLine(g,x0,d0+.3,x1,d0+.3,m2(x1-x0),'#2f5f8f');
+  dimLine(g,x0+.3,d0,x0+.3,d1,m2(d1-d0),'#2f5f8f');
+});
+function applyMeasure(){ measureG.forEach((g,i)=>g.visible=measureOn && view!=='walk' && (floorSel==='all'?false:i===+floorSel)); }
+
+/* ---------- distances from the selected item ---------- */
+let distG=null;
+function obstacles(p){
+  const f=p.userData.pl.f; const out=activeCols(f).concat(glassR[f]);
+  pieces.forEach(q=>{ if(q!==p && q.userData.pl.f===f && !isRug(q.userData.pl.t)) out.push(pieceRect(q)); });
+  return out;
+}
+function updateSelVisuals(){
+  if(distG){ distG.parent.remove(distG); distG=null; }
+  if(!selected){ return; }
+  helper.update();
+  const p=selected, f=p.userData.pl.f, [x0,x1,d0,d1]=pieceRect(p), cx=(x0+x1)/2, cd=(d0+d1)/2;
+  distG=new THREE.Group(); floors[f].add(distG);
+  const obs=obstacles(p), e=.01; const col='#c25a1c';
+  const best={l:null,r:null,f:null,b:null};
+  obs.forEach(o=>{
+    const ovD=o[2]<d1-e && o[3]>d0+e, ovX=o[0]<x1-e && o[1]>x0+e;
+    if(ovD && o[1]<=x0+e){ const dd=x0-o[1]; if(!best.l||dd<best.l.v) best.l={v:dd,at:Math.max(o[2],d0)/2+Math.min(o[3],d1)/2}; }
+    if(ovD && o[0]>=x1-e){ const dd=o[0]-x1; if(!best.r||dd<best.r.v) best.r={v:dd,at:Math.max(o[2],d0)/2+Math.min(o[3],d1)/2}; }
+    if(ovX && o[3]<=d0+e){ const dd=d0-o[3]; if(!best.f||dd<best.f.v) best.f={v:dd,at:Math.max(o[0],x0)/2+Math.min(o[1],x1)/2}; }
+    if(ovX && o[2]>=d1-e){ const dd=o[2]-d1; if(!best.b||dd<best.b.v) best.b={v:dd,at:Math.max(o[0],x0)/2+Math.min(o[1],x1)/2}; }
+  });
+  const y=Math.min(1.0, selected.userData.h+.05);
+  if(best.l&&best.l.v<6) dimLine(distG,x0-best.l.v,best.l.at,x0,best.l.at,m2(best.l.v),col,y);
+  if(best.r&&best.r.v<6) dimLine(distG,x1,best.r.at,x1+best.r.v,best.r.at,m2(best.r.v),col,y);
+  if(best.f&&best.f.v<6) dimLine(distG,best.f.at,d0-best.f.v,best.f.at,d0,m2(best.f.v),col,y);
+  if(best.b&&best.b.v<6) dimLine(distG,best.b.at,d1,best.b.at,d1+best.b.v,m2(best.b.v),col,y);
+  // overlap with walls / fixed things
+  const hit=!isRug(p.userData.pl.t) && activeCols(f).concat(f===0?glassR[0]:[]).some(o=>o[0]<x1-.03&&o[1]>x0+.03&&o[2]<d1-.03&&o[3]>d0+.03);
+  helper.material.color.set(hit?0xc0392b:0x4f7aa6);
+  selWarn.textContent=hit?'این وسیله روی دیوار یا وسیله‌ی ثابت افتاده است':''; selWarn.classList.toggle('on',hit);
+}
+
+/* ---------- overview camera ---------- */
+function applyOverview(){
+  camera.fov=40; camera.near=.3; camera.updateProjectionMatrix(); controls.enabled=true;
+  ceilings.forEach(([f,m])=>m.visible=false);
+  floors.forEach((g,i)=>{ g.visible = floorSel==='all' ? true : i<=+floorSel; });
+  applyLabels(); applyMeasure();
+  const y = floorSel==='all' ? 3 : FLOOR_Y[+floorSel];
+  const dz = floorSel==='all' ? -1.5 : [-1.5,0.15,0.3][+floorSel];
+  controls.target.set(0,y,dz);
+  if(view==='top') camera.position.set(0, y+(floorSel==='0'||floorSel==='all'?21:18), dz+0.001);
+  else camera.position.set(-5, y+(floorSel==='all'?16:15), dz+(floorSel==='0'||floorSel==='all'?12:10));
+  controls.update(); refreshLight();
+}
+function applyLabels(){ floors.forEach((g,i)=>labels[i].forEach(s=>s.visible=(view!=='walk' && floorSel!=='all' && i===+floorSel && !editOn))); }
+
+/* ---------- walk mode ---------- */
+const START=[[1.55,.6],[1.5,3.4],[1.4,3.3]];
+const walk={f:0,x:0,d:0,yaw:0,pitch:-.05,jx:0,jy:0,keys:{}};
+function enterWalk(f){
+  walk.f=f; walk.x=START[f][0]; walk.d=START[f][1]; walk.yaw=0; walk.pitch=-.05;
+  controls.enabled=false; camera.fov=72; camera.near=.05; camera.updateProjectionMatrix();
+  floors.forEach((g,i)=>{ g.visible=i<=f; }); applyLabels(); applyMeasure();
+  ceilings.forEach(([cf,m])=>m.visible=(cf===f));
+  floorSel=String(f); pressed('[data-floor]',document.querySelector(`[data-floor="${f}"]`));
+  placeCam(); renderRooms(); refreshLight();
+}
+function placeCam(){ camera.position.set(walk.x-CX, FLOOR_Y[walk.f]+1.6, -(walk.d-CZ)); camera.rotation.set(walk.pitch,walk.yaw,0); }
+function blocked(f,x,d){ const r=.2; if(x<-.15||x>5.3) return true; return activeCols(f).some(c=>x>c[0]-r && x<c[1]+r && d>c[2]-r && d<c[3]+r); }
+function stepWalk(dt){
+  let fw=walk.jy, st=walk.jx; const k=walk.keys;
+  if(k.KeyW||k.ArrowUp) fw+=1; if(k.KeyS||k.ArrowDown) fw-=1; if(k.KeyD) st+=1; if(k.KeyA) st-=1;
+  if(k.ArrowLeft) walk.yaw+=1.8*dt; if(k.ArrowRight) walk.yaw-=1.8*dt;
+  const len=Math.hypot(fw,st); if(len>1){ fw/=len; st/=len; }
+  const sp=1.5*dt;
+  const dx=(-Math.sin(walk.yaw)*fw+Math.cos(walk.yaw)*st)*sp, dd=(Math.cos(walk.yaw)*fw+Math.sin(walk.yaw)*st)*sp;
+  if(!blocked(walk.f,walk.x+dx,walk.d)) walk.x+=dx;
+  if(!blocked(walk.f,walk.x,walk.d+dd)) walk.d+=dd;
+  walk.d=Math.max(-.1,Math.min([17.3,9.4,9.25][walk.f],walk.d)); placeCam();
+}
+let joyId=null;
+joy.addEventListener('pointerdown',e=>{ joyId=e.pointerId; joy.setPointerCapture(e.pointerId); moveJoy(e); e.preventDefault(); });
+joy.addEventListener('pointermove',e=>{ if(e.pointerId===joyId) moveJoy(e); });
+const endJoy=e=>{ if(e.pointerId!==joyId) return; joyId=null; walk.jx=walk.jy=0; knob.style.transform=''; };
+joy.addEventListener('pointerup',endJoy); joy.addEventListener('pointercancel',endJoy);
+function moveJoy(e){ const r=joy.getBoundingClientRect(); let x=e.clientX-(r.left+r.width/2), y=e.clientY-(r.top+r.height/2);
+  const m=Math.hypot(x,y), R=42; if(m>R){ x=x/m*R; y=y/m*R; } knob.style.transform=`translate(${x}px,${y}px)`; walk.jx=x/R; walk.jy=-y/R; }
+window.addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return; walk.keys[e.code]=true;
+  if((e.code==='Delete'||e.code==='Backspace') && selected){ delSelected(); } });
+window.addEventListener('keyup',e=>{ walk.keys[e.code]=false; });
+updown.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+  const f=Math.max(0,Math.min(2,walk.f+(b.dataset.go==='up'?1:-1))); if(f!==walk.f) enterWalk(f); });
+
+/* ---------- pointer: look, select, drag ---------- */
+const ray=new THREE.Raycaster(), ndc=new THREE.Vector2(), plane=new THREE.Plane(), hitPt=new THREE.Vector3();
+let lookP=null, drag=null, tap=null;
+function setNDC(e){ const r=canvas.getBoundingClientRect(); ndc.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1); ray.setFromCamera(ndc,camera); }
+function pick(e){
+  setNDC(e);
+  const vis=pieces.filter(p=>floorSel==='all' ? p.userData.pl.f===0 : p.userData.pl.f===+floorSel);
+  const hits=ray.intersectObjects(vis,true); if(!hits.length) return null;
+  let o=hits[0].object; while(o && !pieces.includes(o)) o=o.parent; return o;
+}
+function floorPoint(e,f){ setNDC(e); plane.set(new THREE.Vector3(0,1,0),-FLOOR_Y[f]); return ray.ray.intersectPlane(plane,hitPt)?hitPt.clone():null; }
+stage.addEventListener('pointerdown',e=>{
+  if(e.target!==canvas) return;
+  if(view==='walk'){ if(!lookP) lookP={id:e.pointerId,x:e.clientX,y:e.clientY}; e.stopPropagation(); return; }
+  tap={x:e.clientX,y:e.clientY,id:e.pointerId};
+  if(!editOn) return;
+  const p=pick(e); if(!p) return;
+  e.stopPropagation(); e.preventDefault(); select(p);
+  const pt=floorPoint(e,p.userData.pl.f); if(pt) drag={id:e.pointerId,p,ox:p.position.x-pt.x,oz:p.position.z-pt.z};
+},true);
+window.addEventListener('pointermove',e=>{
+  if(lookP && e.pointerId===lookP.id){ walk.yaw+=(e.clientX-lookP.x)*.006; walk.pitch=Math.max(-1.2,Math.min(1.2,walk.pitch+(e.clientY-lookP.y)*.006)); lookP.x=e.clientX; lookP.y=e.clientY; placeCam(); return; }
+  if(drag && e.pointerId===drag.id){
+    const pt=floorPoint(e,drag.p.userData.pl.f); if(!pt) return;
+    const pl=drag.p.userData.pl;
+    pl.x=Math.max(0,Math.min(5.14,Math.round((pt.x+drag.ox+CX)*20)/20));
+    pl.d=Math.max(0,Math.min([17.3,9.5,9.4][pl.f],Math.round((CZ-(pt.z+drag.oz))*20)/20));
+    drag.p.position.set(pl.x-CX,0,-(pl.d-CZ)); updateSelVisuals();
+  }
+});
+window.addEventListener('pointerup',e=>{
+  if(lookP && e.pointerId===lookP.id) lookP=null;
+  if(drag && e.pointerId===drag.id){ drag=null; save(); tap=null; return; }
+  if(tap && tap.id===e.pointerId && view!=='walk' && e.target===canvas && Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<6) select(pick(e));
+  tap=null;
+});
+window.addEventListener('pointercancel',e=>{ if(lookP&&e.pointerId===lookP.id) lookP=null; if(drag&&e.pointerId===drag.id){ drag=null; save(); } tap=null; });
+
+/* ---------- selection panel ---------- */
+function select(p){
+  selected=p||null; if(helper){ scene.remove(helper); helper=null; }
+  if(selected){ helper=new THREE.BoxHelper(selected,0x4f7aa6); helper.material.depthTest=false; helper.renderOrder=9; scene.add(helper); }
+  updateSelVisuals(); showSel();
+}
+function showSel(){
+  if(!selected){ selEl.classList.remove('on'); return; }
+  const u=selected.userData; selEl.classList.add('on');
+  selName.textContent=CAT[u.pl.t].n; selName.appendChild(el('span','',`${m2(u.w)} × ${m2(u.dep)} × ${m2(u.h)} متر`));
+  const fc=fitCheck(selected); $('selFit').textContent=fc?('ورود به خانه: '+fc.t):''; $('selFit').style.color=fc?({ok:'#2e7d32',maybe:'#9a6b12',no:'#c0392b'}[fc.k]):'';
+  selNote.textContent = editOn ? 'اعداد نارنجی: فاصله تا دیوار و وسایل (متر)' : 'برای کشیدن، «جابجایی» را روشن کنید؛ فلش‌ها ۱۰ سانت جابه‌جا می‌کنند';
+}
+function rotateSel(deg){ if(!selected) return; const pl=selected.userData.pl; pl.r=((pl.r+deg)%360+360)%360; selected.rotation.y=pl.r*Math.PI/180; updateSelVisuals(); save(); }
+function delSelected(){ if(!selected) return; removePiece(selected); select(null); save(); }
+$('rot90').onclick=()=>rotateSel(-90);
+$('rot15').onclick=()=>rotateSel(-15);
+$('dup').onclick=()=>{ if(!selected) return; const pl=Object.assign({},selected.userData.pl,{x:Math.min(5,selected.userData.pl.x+.3),d:selected.userData.pl.d+.3}); select(makePiece(pl)); save(); };
+$('del').onclick=delSelected;
+$('unsel').onclick=()=>select(null);
+$('nudge').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||!selected) return; const [dx,dd]=b.dataset.n.split(',').map(Number);
+  const pl=selected.userData.pl; pl.x=Math.round((pl.x+dx)*100)/100; pl.d=Math.round((pl.d+dd)*100)/100; selected.position.set(pl.x-CX,0,-(pl.d-CZ)); updateSelVisuals(); save(); });
+
+/* ---------- toolbar ---------- */
+document.querySelectorAll('[data-floor]').forEach(b=>b.addEventListener('click',()=>{
+  if(view==='walk'){ enterWalk(b.dataset.floor==='all'?0:+b.dataset.floor); return; }
+  floorSel=b.dataset.floor; pressed('[data-floor]',b); select(null); applyOverview(); renderRooms(); if(sheet.classList.contains('on')) renderSheet();
+}));
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{
+  const v=b.dataset.view; pressed('[data-view]',b); select(null); closeSheet();
+  if(v==='walk'){ view='walk'; joy.classList.add('on'); updown.classList.add('on'); stage.classList.add('walking'); enterWalk(curFloor()); }
+  else { view=v; joy.classList.remove('on'); updown.classList.remove('on'); stage.classList.remove('walking'); applyOverview(); }
+  setHint();
+}));
+editBtn.onclick=()=>{ editOn=!editOn; editBtn.setAttribute('aria-pressed',editOn); applyLabels(); setHint(); showSel(); };
+measureBtn.onclick=()=>{ measureOn=!measureOn; measureBtn.setAttribute('aria-pressed',measureOn); applyMeasure(); };
+
+/* ---------- thumbnails ---------- */
+let tR=null, tS=null, tC=null; const thumbs=thumbsCache, dims={};
+function thumb(t){
+  if(thumbs[t]) return thumbs[t];
+  try{
+    if(!tR){ tR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); tR.setSize(120,120); tR.setPixelRatio(1);
+      tS=new THREE.Scene(); tS.add(new THREE.HemisphereLight(0xffffff,0x9a8f80,1.0)); const dl=new THREE.DirectionalLight(0xffffff,.55); dl.position.set(-3,6,5); tS.add(dl);
+      tC=new THREE.PerspectiveCamera(30,1,.05,100); }
+    const g=buildGroup(t); tS.add(g); const bb=new THREE.Box3().setFromObject(g), c=bb.getCenter(new THREE.Vector3()), s=bb.getSize(new THREE.Vector3());
+    const r=Math.max(s.x,s.z,s.y*1.3,.5); tC.position.set(c.x-r*.9,c.y+r*1.35,c.z+r*1.6); tC.lookAt(c);
+    tR.render(tS,tC); thumbs[t]=tR.domElement.toDataURL(); tS.remove(g);
+  }catch(e){ thumbs[t]=''; }
+  return thumbs[t];
+}
+function dimOf(t){ if(!dims[t]){ const g=buildGroup(t); dims[t]=g.userData; } return dims[t]; }
+const cm=n=>fa(Math.round(n*100));
+
+/* ---------- sheet ---------- */
+let tab='add';
+function openSheet(t){ select(null); tab=t; sheet.classList.add('on'); pressed('[data-tab]',document.querySelector(`[data-tab="${t}"]`));
+  document.querySelectorAll('[data-open]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.open===t)); renderSheet(); sheet.scrollTop=0; }
+function closeSheet(){ sheet.classList.remove('on'); document.querySelectorAll('[data-open]').forEach(b=>b.setAttribute('aria-pressed',false)); }
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>(sheet.classList.contains('on')&&tab===b.dataset.open)?closeSheet():openSheet(b.dataset.open));
+$('sheetClose').onclick=closeSheet;
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>openSheet(b.dataset.tab));
+function twoTap(btn,action){ let armed=false, t=null; const txt=btn.textContent;
+  btn.onclick=()=>{ if(armed){ clearTimeout(t); btn.textContent=txt; armed=false; action(); } else { armed=true; btn.textContent='مطمئنید؟ دوباره بزنید'; t=setTimeout(()=>{armed=false; btn.textContent=txt;},3000); } }; }
+function thumbImg(t){ const img=el('img','thumb'); img.alt=''; queueThumb(img,t); return img; }
+const tq=[]; let tqBusy=false;
+function queueThumb(img,t){ if(thumbs[t]!==undefined){ img.src=thumbs[t]; return; } tq.push([img,t]); if(!tqBusy){ tqBusy=true; requestAnimationFrame(runTQ); } }
+function runTQ(){ const t0=performance.now(); while(tq.length && performance.now()-t0<30){ const [img,t]=tq.shift(); img.src=thumb(t); } if(tq.length) requestAnimationFrame(runTQ); else tqBusy=false; }
+
+function renderSheet(){
+  sheetBody.innerHTML='';
+  const f=curFloor();
+  if(tab==='add'){
+    sheetBody.appendChild(el('p','note',`روی هر وسیله بزنید تا به ${FLOORNAME[f]} اضافه شود. بعد می‌توانید بچرخانید، بکشید یا حذف کنید.`));
+    sheetBody.appendChild(customForm(f));
+    CATS.forEach(([c,name])=>{
+      const items=Object.entries(CAT).filter(([k,v])=>v.c===c); if(!items.length) return;
+      sheetBody.appendChild(el('h3','',name)); const g=el('div','grid');
+      items.forEach(([k,v])=>{ const d=dimOf(k); const b=el('button','item'); b.appendChild(thumbImg(k)); b.appendChild(el('span','',v.n));
+        b.appendChild(el('small','',`${cm(d.w)} × ${cm(d.dep)} سانت`)); b.onclick=()=>addItem(k,f); g.appendChild(b); });
+      sheetBody.appendChild(g);
+    });
+  }
+  else if(tab==='items'){
+    const mine=pieces.filter(p=>p.userData.pl.f===f);
+    const clr=el('button','btn danger',`خالی کردن ${FLOORNAME[f]}`); twoTap(clr,()=>{ mine.forEach(removePiece); select(null); save(); renderSheet(); });
+    const top=el('div','inline'); top.appendChild(el('p','note',`${fa(mine.length)} وسیله در ${FLOORNAME[f]}`)); top.appendChild(clr); sheetBody.appendChild(top);
+    const list=el('div','list');
+    mine.map(p=>[p,roomOf(f,p.userData.pl.x,p.userData.pl.d)]).sort((a,b)=>a[1].localeCompare(b[1])).forEach(([p,rm])=>{
+      const row=el('div','lrow'); const img=el('img'); img.alt=''; queueThumb(img,p.userData.pl.t); row.appendChild(img);
+      const t=el('div','t',CAT[p.userData.pl.t].n); t.appendChild(el('small','',rm?ROOM[rm][5]:'بیرون از اتاق‌ها')); row.appendChild(t);
+      const s=el('button','','انتخاب'); s.onclick=()=>{ closeSheet(); select(p); }; row.appendChild(s);
+      const d=el('button','danger','حذف'); d.onclick=()=>{ if(selected===p) select(null); removePiece(p); save(); renderSheet(); }; row.appendChild(d);
+      list.appendChild(row);
+    });
+    sheetBody.appendChild(list);
+  }
+  else if(tab==='layouts') renderLayouts(f);
+  else if(tab==='shop') renderShop();
+  else if(tab==='export') renderExport();
+  else renderColors();
+}
+function customForm(f){
+  const det=el('details','custom'); det.appendChild(el('summary','','+ وسایل خودتان یا وسیله با اندازه‌ی دلخواه (مثلاً از ایکیا)'));
+  det.appendChild(el('p','note','عرض، عمق و ارتفاع را از صفحه‌ی محصول بردارید و وارد کنید؛ یک مدل ساده با همان اندازه ساخته می‌شود و در «وسایل ساخت خودتان» می‌ماند.'));
+  const form=el('div','form');
+  const fld=(label,inp,wide)=>{ const l=el('label',wide?'wide':'',label); l.appendChild(inp); form.appendChild(l); return inp; };
+  const name=fld('نام',Object.assign(el('input'),{placeholder:'مثلاً کاناپه‌ی KIVIK'}),true);
+  const kind=el('select'); Object.entries(KINDS).forEach(([k,v])=>{ const o=el('option','',v); o.value=k; kind.appendChild(o); }); fld('نوع',kind,true);
+  const num=(ph,v)=>Object.assign(el('input'),{type:'number',inputMode:'numeric',min:5,max:600,value:v,placeholder:ph});
+  const w=fld('عرض (سانت)',num('عرض',200)), dp=fld('عمق (سانت)',num('عمق',90)), h=fld('ارتفاع (سانت)',num('ارتفاع',80));
+  det.appendChild(form);
+  const sw=el('div','sw'); let col=C.olive;
+  [C.olive,C.cognac,'#d9cfbf',C.oak,C.white,C.dark,'#8d8f8f','#5b7fa6',C.jute].forEach(c=>{ const b=el('button'); b.style.background=c; b.setAttribute('aria-label','رنگ'); b.setAttribute('aria-pressed',c===col);
+    b.onclick=()=>{ col=c; sw.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); }; sw.appendChild(b); });
+  det.appendChild(sw);
+  const ownL=el('label','inline'); const own=Object.assign(el('input'),{type:'checkbox',checked:true}); own.style.width='auto'; ownL.appendChild(own); ownL.appendChild(el('span','','این را الان دارم (در فهرست خرید نمی‌آید)')); det.appendChild(ownL);
+  const go=el('button','btn','ساخت و افزودن'); go.onclick=()=>{
+    const o={id:'c_'+Date.now().toString(36),n:(name.value.trim()||KINDS[kind.value]),kind:kind.value,
+      w:Math.max(5,Math.min(600,+w.value||100)),dp:Math.max(5,Math.min(600,+dp.value||60)),h:Math.max(1,Math.min(300,+h.value||80)),col};
+    customs.push(o); registerCustom(o); addItem(o.id,f,own.checked); };
+  det.appendChild(go);
+  return det;
+}
+function renderLayouts(f){
+  renderScenarios(); renderShared();
+  // save current
+  sheetBody.appendChild(el('h3','','ذخیره‌ی چیدمان فعلی'));
+  const saved=readSaved();
+  const row=el('div','inline'); const inp=Object.assign(el('input'),{placeholder:'نام چیدمان',value:'چیدمان '+fa(saved.length+1)}); row.appendChild(inp);
+  const sb=el('button','','ذخیره'); sb.onclick=()=>{ const a=readSaved(); a.unshift({name:inp.value.trim()||('چیدمان '+fa(a.length+1)),date:Date.now(),state:stateNow()});
+    if(writeSaved(a)) renderSheet(); else sb.textContent='ذخیره نشد'; }; row.appendChild(sb); sheetBody.appendChild(row);
+  if(saved.length){
+    const list=el('div','list');
+    saved.forEach((s,i)=>{ const r=el('div','lrow'); const t=el('div','t',s.name);
+      let dt=''; try{ dt=new Date(s.date).toLocaleDateString('fa-IR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){}
+      t.appendChild(el('small','',dt)); r.appendChild(t);
+      const o=el('button','','باز کردن'); o.onclick=()=>{ select(null); loadState(s.state); save(); closeSheet(); }; r.appendChild(o);
+      const d=el('button','danger','حذف'); twoTap(d,()=>{ const a=readSaved(); a.splice(i,1); writeSaved(a); renderSheet(); }); r.appendChild(d);
+      list.appendChild(r); });
+    sheetBody.appendChild(list);
+  } else sheetBody.appendChild(el('p','note','هنوز چیدمانی ذخیره نکرده‌اید.'));
+
+  // presets per room, current floor first
+  sheetBody.appendChild(el('h3','',`چیدمان آماده‌ی اتاق‌های ${FLOORNAME[f]}`));
+  const order=[f].concat([0,1,2].filter(x=>x!==f));
+  order.forEach((fl,oi)=>{
+    if(oi===1) sheetBody.appendChild(el('h3','','طبقه‌های دیگر'));
+    Object.keys(PRESETS).filter(r=>ROOM[r][0]===fl).forEach(room=>{
+      sheetBody.appendChild(el('p','note',`${ROOM[room][5]}${oi?' ('+FLOORNAME[fl]+')':''}`));
+      PRESETS[room].forEach((pr,i)=>{ const b=el('button','preset'); b.appendChild(el('span','',pr.n)); b.appendChild(el('small','',pr.s));
+        b.onclick=()=>{ applyPreset(room,i); select(null); if(view!=='walk' && floorSel!==String(fl)){ floorSel=String(fl); pressed('[data-floor]',document.querySelector(`[data-floor="${fl}"]`)); applyOverview(); renderRooms(); } closeSheet(); };
+        sheetBody.appendChild(b); });
+    });
+  });
+
+  sheetBody.appendChild(el('h3','','شروع دوباره'));
+  const r1=el('div','inline');
+  const reset=el('button','btn ghost','بازگشت به چیدمان پیشنهادی'); twoTap(reset,()=>{ select(null); loadState({list:defaultLayout(),wall:look.wall,floor:look.floor,custom:customs}); save(); closeSheet(); });
+  const empty=el('button','btn danger','خالی کردن کل خانه'); twoTap(empty,()=>{ select(null); pieces.slice().forEach(removePiece); save(); closeSheet(); });
+  r1.appendChild(reset); r1.appendChild(empty); sheetBody.appendChild(r1);
+
+  sheetBody.appendChild(el('h3','','بردن به دستگاه دیگر'));
+  sheetBody.appendChild(el('p','note','کد را کپی کنید و در همین صفحه روی دستگاه دیگر، در کادر زیر بچسبانید.'));
+  const ta=el('textarea'); ta.placeholder='کد چیدمان';
+  const r2=el('div','inline');
+  const cp=el('button','btn ghost','کپی کد چیدمان'); cp.onclick=()=>{ const code=btoa(unescape(encodeURIComponent(JSON.stringify(stateNow())))); ta.value=code; ta.select();
+    try{ navigator.clipboard.writeText(code).then(()=>cp.textContent='کپی شد',()=>cp.textContent='کد را از کادر کپی کنید'); }catch(e){ cp.textContent='کد را از کادر کپی کنید'; } };
+  const im=el('button','btn','وارد کردن کد'); im.onclick=()=>{ try{ const st=JSON.parse(decodeURIComponent(escape(atob(ta.value.trim())))); if(!st.list) throw 0; select(null); loadState(st); save(); closeSheet(); }catch(e){ im.textContent='کد درست نیست'; } };
+  r2.appendChild(cp); r2.appendChild(im); sheetBody.appendChild(r2); sheetBody.appendChild(ta);
+}
+function addItem(t,f,owned){
+  if(floorSel==='all'){ floorSel=String(f); pressed('[data-floor]',document.querySelector(`[data-floor="${f}"]`)); applyOverview(); renderRooms(); }
+  const d0=dimOf(t); const hw=d0.w/2, hd=d0.dep/2;
+  let cx=controls.target.x+CX, cd=CZ-controls.target.z;
+  const maxD=[12.6,9.3,9.2][f]; cx=Math.max(hw,Math.min(5.14-hw,cx)); cd=Math.max(hd,Math.min(maxD-hd,cd));
+  const others=pieces.filter(p=>p.userData.pl.f===f && !isRug(p.userData.pl.t)).map(pieceRect).concat(activeCols(f));
+  const free=(x,d)=> isRug(t) || !others.some(o=>o[0]<x+hw-.02&&o[1]>x-hw+.02&&o[2]<d+hd-.02&&o[3]>d-hd+.02);
+  let best=[cx,cd];
+  outer: for(let rad=0;rad<=4;rad+=.25) for(let a=0;a<16;a++){ const x=cx+Math.cos(a/16*2*Math.PI)*rad, d=cd+Math.sin(a/16*2*Math.PI)*rad;
+    if(x-hw<0||x+hw>5.14||d-hd<0||d+hd>maxD) continue; if(free(x,d)){ best=[x,d]; break outer; } if(rad===0) break; }
+  const p=makePiece({t,f,x:Math.round(best[0]*20)/20,d:Math.round(best[1]*20)/20,r:0,own:!!owned}); save();
+  closeSheet(); if(!editOn){ editOn=true; editBtn.setAttribute('aria-pressed',true); applyLabels(); setHint(); } select(p);
+}
+
+
+/* ---------- fit through the front door and the stairs (rough estimate) ---------- */
+function fitCheck(p){
+  if(!p) return null; const t=p.userData.pl.t, f=p.userData.pl.f;
+  if(/^(rug|plant|parasol)/.test(t)) return null;
+  const s=[p.userData.w,p.userData.dep,p.userData.h].sort((a,b)=>a-b);
+  const flat=/^(bed|wardrobe|bookcase|desk|dining|outdoor|lounger)/.test(t)?' (اگر بازشده تحویل شود، مشکلی نیست)':'';
+  const door = s[0]<=0.83 && s[1]<=2.05;
+  if(f===0){
+    if(door) return {k:'ok',t:'از در ورودی رد می‌شود'};
+    if(s[0]<=1.5) return {k:'maybe',t:'از در ورودی رد نمی‌شود؛ شاید از در حیاط و گلخانه'+flat};
+    return {k:'no',t:'از درها رد نمی‌شود'+flat};
+  }
+  if(!door) return {k:'no',t:'از در ورودی هم رد نمی‌شود'+flat};
+  const cross = s[0]<=0.78 && s[1]<=1.9;
+  const Lmax=(2*(1.2-s[0])+0.5)*(f===2?0.95:1);
+  const via=f===2?'دو راه‌پله':'پله';
+  if(cross && s[2]<=Lmax*0.85) return {k:'ok',t:`از در و ${via} رد می‌شود`};
+  if(cross && s[2]<=Lmax*1.1) return {k:'maybe',t:`از ${via} احتمالاً با زحمت؛ قبل از خرید پله را متر کنید`+flat};
+  return {k:'no',t:`از ${via} رد نمی‌شود؛ مدل جداشونده یا بالابر از پنجره (verhuislift)`+flat};
+}
+
+/* ---------- sun & lamps ---------- */
+// Garden side of the house faces about 150° (SSE); front faces about 330° (NNW).
+const D2R=Math.PI/180, HOUSE_BACK_AZ=150, LAT=52.4, LON=5.2;
+const SEASON={w:{doy:355,tz:1},e:{doy:80,tz:1},s:{doy:172,tz:2}};
+let season='s', minutes=14*60, lampsMode='auto', playing=false, dayBg=new THREE.Color('#e3ddd1');
+const nightBg=new THREE.Color('#1b2230');
+function sunPos(doy,hour,tz){
+  const g=2*Math.PI/365*(doy-1+(hour-12)/24);
+  const eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+  const dec=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+  const tst=hour*60+eq+4*LON-60*tz, ha=(tst/4-180)*D2R, lat=LAT*D2R;
+  const ce=Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(ha);
+  const el=90-Math.acos(Math.max(-1,Math.min(1,ce)))/D2R;
+  const az=(Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(lat)-Math.tan(dec)*Math.cos(lat))/D2R+180+360)%360;
+  return {el,az};
+}
+const azVec=az=>new THREE.Vector3(Math.sin((az-HOUSE_BACK_AZ)*D2R),0,-Math.cos((az-HOUSE_BACK_AZ)*D2R));
+const DIRS=['شمال','شمال‌شرق','شرق','جنوب‌شرق','جنوب','جنوب‌غرب','غرب','شمال‌غرب'];
+const dirName=az=>DIRS[Math.round(az/45)%8];
+function lampsOnNow(el){ return lampsMode==='on' || (lampsMode==='auto' && el<4); }
+function refreshLight(){
+  const sp=SEASON[season], {el,az}=sunPos(sp.doy,minutes/60,sp.tz);
+  const target=new THREE.Vector3(0,FLOOR_Y[Math.min(2,curFloor())],-1);
+  const v=azVec(az), ce=Math.cos(Math.max(el,2)*D2R), se=Math.sin(Math.max(el,2)*D2R);
+  sun.position.set(target.x+v.x*ce*30, target.y+se*30, target.z+v.z*ce*30); sun.target.position.copy(target); sun.target.updateMatrixWorld();
+  const day=Math.max(0,Math.min(1,(el+5)/12));
+  sun.intensity = el>0 ? .2+.55*Math.min(1,Math.sin(el*D2R)*2.5) : 0;
+  sun.color.setHSL(.09, el<15?.9:.5, el<15?.72+.01*el:.93);
+  hemi.intensity=.13+.65*day;
+  scene.background=nightBg.clone().lerp(dayBg,day);
+  const on=lampsOnNow(el);
+  lampLights.forEach(e=>{ const vis=on && floors[e.f].visible; e.light.visible=vis; e.light.intensity=vis?e.power*(1.25-.6*day):0; });
+  shadeMat.emissive.set(on?'#ffc27a':'#000000'); shadeMat.emissiveIntensity=on?.8:0;
+  const hh=Math.floor(minutes/60), mm=minutes%60;
+  $('timeT').textContent=fa(String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0'));
+  let side=''; const dBack=Math.abs(((az-HOUSE_BACK_AZ+540)%360)-180);
+  if(el>0) side = dBack<70 ? 'به حیاط، گلخانه و تراس' : dBack>110 ? 'به جلوی خانه' : 'از پهلو؛ نور مایل';
+  $('sunInfo').textContent = el>0 ? `آفتاب از ${dirName(az)}، ارتفاع ${fa(Math.round(el))}° · ${side}` : 'خورشید زیر افق است' + (on?' · چراغ‌ها روشن':'');
+}
+window.__lampsChanged=()=>{ if(typeof refreshLight==='function') try{ refreshLight(); }catch(e){} };
+$('lightBtn').onclick=()=>{ const on=!$('lightP').classList.contains('on'); $('lightP').classList.toggle('on',on); $('lightBtn').setAttribute('aria-pressed',on); hint.style.display=on?'none':''; };
+document.querySelectorAll('[data-season]').forEach(b=>b.onclick=()=>{ season=b.dataset.season; pressed('[data-season]',b); refreshLight(); });
+$('timeR').oninput=e=>{ minutes=+e.target.value; refreshLight(); };
+$('lampsBtn').onclick=()=>{ lampsMode={auto:'on',on:'off',off:'auto'}[lampsMode]; $('lampsBtn').textContent='چراغ‌ها: '+{auto:'خودکار',on:'روشن',off:'خاموش'}[lampsMode]; refreshLight(); };
+$('playSun').onclick=()=>{ playing=!playing; $('playSun').textContent=playing?'❚❚':'▶'; };
+let playAcc=0;
+function stepSun(dt){ if(!playing) return; playAcc+=dt; if(playAcc<.08) return; playAcc=0;
+  minutes+=10; if(minutes>1410) minutes=300; $('timeR').value=minutes; refreshLight(); }
+
+/* north arrow on the ground */
+(function(){
+  const g=new THREE.Group(), v=azVec(0), m=new THREE.MeshBasicMaterial({color:'#2f5f8f'});
+  const shaft=new THREE.Mesh(new THREE.BoxGeometry(.06,.02,1.0),m); shaft.position.z=.5; g.add(shaft);
+  const head=new THREE.Mesh(new THREE.ConeGeometry(.22,.45,3),m); head.rotation.x=Math.PI/2; head.position.z=1.15; g.add(head);
+  const s=tag('شمال','#2f5f8f'); s.position.set(0,.3,1.6); g.add(s);
+  g.position.set(-1.6-CX,0,-(1.2-CZ)); g.rotation.y=Math.atan2(v.x,v.z); scene.add(g);
+})();
+
+/* ---------- renovation scenarios ---------- */
+const SCEN=[
+ {n:'وضع فعلی',s:'آشپزخانه‌ی موجود با دیوار و در کشویی چوبی به نشیمن.',t:{kwall:true,kold:true,knew:false}},
+ {n:'آشپزخانه‌ی باز',s:'دیوار بین آشپزخانه و نشیمن برداشته می‌شود؛ کابینت پشتی می‌شود پیشخوان رو به نشیمن.',t:{kwall:false,kold:true,knew:false}},
+ {n:'آشپزخانه‌ی نو با پیشخوان بار',s:'کابینت چوبی روشن، صفحه‌ی سفید، پیشخوان بار با سه صندلی رو به نشیمن.',t:{kwall:false,kold:false,knew:true}}
+];
+function setScenario(i,silent){
+  look.scen=i; Object.assign(tagOn,SCEN[i].t);
+  Object.keys(tagMeshes).forEach(k=>tagMeshes[k].forEach(m=>m.visible=tagOn[k]));
+  if(selected) updateSelVisuals(); if(!silent) save();
+}
+window.__setScenario=setScenario; setScenario(look.scen||0,true);
+function renderScenarios(){
+  sheetBody.appendChild(el('h3','','سناریوی بازسازی آشپزخانه'));
+  SCEN.forEach((sc,i)=>{ const b=el('button','preset'); b.setAttribute('aria-pressed',look.scen===i); if(look.scen===i) b.style.border='2px solid var(--accent)';
+    b.appendChild(el('span','',sc.n)); b.appendChild(el('small','',sc.s));
+    b.onclick=()=>{ setScenario(i); if(view!=='walk' && floorSel!=='0'){ floorSel='0'; pressed('[data-floor]',document.querySelector('[data-floor="0"]')); applyOverview(); renderRooms(); } renderSheet(); };
+    sheetBody.appendChild(b); });
+  sheetBody.appendChild(el('p','note','پیش از برداشتن هر دیوار، باربر بودنش را با یک مهندس سازه (constructeur) بررسی کنید.'));
+}
+
+/* ---------- style & colors tab ---------- */
+function renderColors(){
+  sheetBody.appendChild(el('h3','','سبک آماده'));
+  const g=el('div','styles');
+  Object.entries(STYLES).forEach(([k,st])=>{ const b=el('button','stylec'); b.setAttribute('aria-pressed',look.style===k&&!look.wall&&!look.floor);
+    const dots=el('div','dots'); ['olive','cognac','oak','jute','wall'].forEach(r=>{ const i=el('i'); i.style.background=st.c[r]; dots.appendChild(i); });
+    b.appendChild(dots); b.appendChild(el('span','',st.n)); b.appendChild(el('small','',st.s));
+    b.onclick=()=>{ setLook({style:k,wall:null,floor:null}); save(); renderSheet(); }; g.appendChild(b); });
+  sheetBody.appendChild(g);
+  sheetBody.appendChild(el('p','note','سبک رنگ پارچه‌ها، چوب، فرش‌ها، دیوار و کف را با هم عوض می‌کند. بعد می‌توانید دیوار یا کف را جدا عوض کنید.'));
+  sheetBody.appendChild(el('h3','','رنگ دیوارها'));
+  const walls=[['#efe9e0','سفید گرم'],['#f6f4f0','سفید روشن'],['#e6dccb','کرم'],['#d4cec6','طوسی گرم'],['#c9d1bf','سبز مریمی'],['#c8d3dc','آبی مه‌آلود'],['#e2c6b4','سفالی روشن'],['#b9a48c','قهوه‌ای خاکی']];
+  const sw=el('div','sw'); walls.forEach(([c,n])=>{ const b=el('button'); b.style.background=c; b.title=n; b.setAttribute('aria-label',n); b.setAttribute('aria-pressed',theme.wall===c);
+    b.onclick=()=>{ setLook({wall:c}); save(); renderSheet(); }; sw.appendChild(b); }); sheetBody.appendChild(sw);
+  sheetBody.appendChild(el('h3','','کف طبقه‌ی اول و دوم'));
+  const fl=[['#d8c3a1','بلوط روشن'],['#e4dccd','سفید شسته'],['#c49a6c','بلوط عسلی'],['#8a6446','گردویی'],['#b9b3a9','طوسی']];
+  const sw2=el('div','sw'); fl.forEach(([c,n])=>{ const b=el('button'); b.style.background=c; b.title=n; b.setAttribute('aria-label',n); b.setAttribute('aria-pressed',theme.floor===c);
+    b.onclick=()=>{ setLook({floor:c}); save(); renderSheet(); }; sw2.appendChild(b); }); sheetBody.appendChild(sw2);
+  sheetBody.appendChild(el('p','note','کف همکف همان سرامیک تیره‌ی موجود است.'));
+}
+
+/* ---------- shopping list ---------- */
+const euro=n=>'€'+fa(Math.round(n).toLocaleString('en-US'));
+let saveT=null; const saveSoon=()=>{ clearTimeout(saveT); saveT=setTimeout(save,500); };
+function shopRows(){
+  return pieces.map(p=>({p,pl:p.userData.pl,room:roomOf(p.userData.pl.f,p.userData.pl.x,p.userData.pl.d)}))
+    .sort((a,b)=>a.pl.f-b.pl.f || a.room.localeCompare(b.room));
+}
+function shopTotals(){ let buy=0,own=0,sum=0,unknown=0; pieces.forEach(p=>{ const pl=p.userData.pl; if(pl.own){own++;return;} buy++; if(pl.price>0) sum+=+pl.price; else unknown++; }); return {buy,own,sum,unknown}; }
+function renderShop(){
+  const tot=el('div','total'); const upd=()=>{ const t=shopTotals(); tot.textContent=`باید بخرید: ${fa(t.buy)} وسیله، جمع ${euro(t.sum)}`+(t.unknown?` (${fa(t.unknown)} بدون قیمت)`:'')+` · دارید: ${fa(t.own)}`; };
+  upd(); sheetBody.appendChild(tot);
+  sheetBody.appendChild(el('p','note','برای هر وسیله بزنید «دارم» یا قیمت و لینک فروشگاه را بنویسید. برچسب رنگی می‌گوید از در و پله رد می‌شود یا نه (تخمینی).'));
+  const r=el('div','inline'); const pdf=el('button','btn','PDF فهرست خرید'), csv=el('button','btn ghost','فایل CSV');
+  pdf.onclick=()=>exportShopPDF(pdf); csv.onclick=()=>exportCSV(csv); r.appendChild(pdf); r.appendChild(csv); sheetBody.appendChild(r);
+  const box2=el('div','shop'); let lastHead='';
+  shopRows().forEach(({p,pl,room})=>{
+    const head=FLOORNAME[pl.f]+(room?' · '+ROOM[room][5]:''); if(head!==lastHead){ box2.appendChild(el('h3','',head)); lastHead=head; }
+    const row=el('div','srow'); const img=el('img'); img.alt=''; queueThumb(img,pl.t); row.appendChild(img);
+    const t=el('div','t',CAT[pl.t]?CAT[pl.t].n:pl.t); const fc=fitCheck(p);
+    if(fc){ const bd=el('span','badge '+fc.k,{ok:'رد می‌شود',maybe:'شاید رد شود',no:'رد نمی‌شود'}[fc.k]); bd.title=fc.t; t.appendChild(document.createElement('br')); t.appendChild(bd); }
+    row.appendChild(t);
+    const own=el('button','own',pl.own?'دارم ✓':'باید بخرم'); own.setAttribute('aria-pressed',!!pl.own);
+    row.appendChild(own);
+    const f=el('div','f'); const price=Object.assign(el('input','price'),{type:'number',inputMode:'decimal',min:0,placeholder:'€ قیمت',value:pl.price||''});
+    const link=Object.assign(el('input','link'),{type:'url',placeholder:'https://… لینک فروشگاه',value:pl.link||''});
+    const go=el('a','','باز کردن'); go.target='_blank'; go.rel='noopener';
+    const setGo=()=>{ const ok=/^https:\/\//.test(pl.link||''); go.style.display=ok?'':'none'; if(ok) go.href=pl.link; }; setGo();
+    price.oninput=()=>{ pl.price=Math.max(0,+price.value||0); upd(); saveSoon(); };
+    link.oninput=()=>{ pl.link=link.value.trim().slice(0,500); setGo(); saveSoon(); };
+    own.onclick=()=>{ pl.own=!pl.own; own.textContent=pl.own?'دارم ✓':'باید بخرم'; own.setAttribute('aria-pressed',pl.own); f.style.display=pl.own?'none':''; upd(); save(); };
+    f.appendChild(price); f.appendChild(link); f.appendChild(go); if(pl.own) f.style.display='none';
+    row.appendChild(f); box2.appendChild(row);
+  });
+  sheetBody.appendChild(box2);
+}
+
+/* ---------- export: PNG & PDF ---------- */
+async function capUse(name){ try{ if(window.claude && typeof window.claude.use==='function') return await window.claude.use(name); }catch(e){} return null; }
+async function saveFile(filename, blob, btn){
+  const dl=await capUse('downloads');
+  if(dl){ try{ await dl.save({filename,data:blob}); if(btn) flash(btn,'ذخیره شد'); return; }catch(e){ if(e&&e.code==='declined'){ if(btn) flash(btn,'لغو شد'); return; } } }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },2000);
+  if(btn) flash(btn,'آماده شد');
+}
+function flash(btn,txt){ const o=btn.dataset.t||btn.textContent; btn.dataset.t=o; btn.textContent=txt; setTimeout(()=>btn.textContent=o,2200); }
+let jsPdfP=null;
+function loadPdf(){ if(window.jspdf) return Promise.resolve(window.jspdf.jsPDF);
+  if(!jsPdfP) jsPdfP=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; s.onload=()=>res(window.jspdf.jsPDF); s.onerror=()=>{ jsPdfP=null; rej(); }; document.head.appendChild(s); });
+  return jsPdfP; }
+function snapshot(w,h){
+  const pr=renderer.getPixelRatio(), cw=canvas.clientWidth, ch=canvas.clientHeight;
+  if(helper) helper.visible=false; if(distG) distG.visible=false;
+  renderer.setPixelRatio(1); renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+  renderer.render(scene,camera); const url=renderer.domElement.toDataURL('image/jpeg',.92);
+  renderer.setPixelRatio(pr); renderer.setSize(cw,ch,false); camera.aspect=cw/ch; camera.updateProjectionMatrix();
+  if(helper) helper.visible=true; if(distG) distG.visible=true; return url;
+}
+function loadImg(url){ return new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.src=url; }); }
+function textCanvasPage(W,H){ const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,W,H); x.direction='rtl'; x.textAlign='right'; x.fillStyle='#26282b'; return [c,x]; }
+function pageTitle(x,W,title,sub){ x.font='800 44px Vazirmatn, Tahoma, sans-serif'; x.fillText(title,W-70,95); x.font='400 26px Vazirmatn, Tahoma, sans-serif'; x.fillStyle='#6c6a63'; x.fillText(sub,W-70,140); x.fillStyle='#26282b'; }
+const today=()=>{ try{ return new Date().toLocaleDateString('fa-IR',{year:'numeric',month:'long',day:'numeric'}); }catch(e){ return ''; } };
+function viewName(){ return (floorSel==='all'?'کل خانه':ROOMS[floorSel].t)+' · '+(view==='top'?'نمای بالا':view==='walk'?'از داخل خانه':'سه‌بعدی'); }
+async function pageFromView(title,sub,landscape){
+  const W=landscape?1754:1240, H=landscape?1240:1754; const [c,x]=textCanvasPage(W,H); pageTitle(x,W,title,sub);
+  const iw=W-140, ih=H-260; const img=await loadImg(snapshot(Math.round(iw),Math.round(ih)));
+  x.drawImage(img,70,180,iw,ih); x.strokeStyle='#d6cfc2'; x.strokeRect(70,180,iw,ih);
+  x.font='400 22px Vazirmatn, Tahoma, sans-serif'; x.fillStyle='#6c6a63'; x.fillText('ابعاد تقریبی و برگرفته از نقشه‌ی آگهی است.',W-70,H-40);
+  return c;
+}
+async function pdfFromCanvases(canvases,filename,btn){
+  let JsPDF; try{ JsPDF=await loadPdf(); }catch(e){ flash(btn,'PDF بارگذاری نشد'); return; }
+  let doc=null;
+  canvases.forEach(c=>{ const land=c.width>c.height, o=land?'l':'p';
+    if(!doc) doc=new JsPDF({orientation:o,unit:'mm',format:'a4'}); else doc.addPage('a4',o);
+    const w=land?297:210, h=land?210:297; doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,w,h); });
+  await saveFile(filename, doc.output('blob'), btn);
+}
+async function exportPNGReal(btn){
+  const W=Math.round(canvas.clientWidth*2), H=Math.round(canvas.clientHeight*2);
+  const pr=renderer.getPixelRatio(), cw=canvas.clientWidth, ch=canvas.clientHeight;
+  if(helper) helper.visible=false; if(distG) distG.visible=false;
+  renderer.setPixelRatio(1); renderer.setSize(W,H,false); camera.aspect=W/H; camera.updateProjectionMatrix(); renderer.render(scene,camera);
+  const blob=await new Promise(r=>renderer.domElement.toBlob(r,'image/png'));
+  renderer.setPixelRatio(pr); renderer.setSize(cw,ch,false); camera.aspect=cw/ch; camera.updateProjectionMatrix();
+  if(helper) helper.visible=true; if(distG) distG.visible=true;
+  await saveFile('home-view.png',blob,btn);
+}
+async function exportViewPDF(btn){ flash(btn,'در حال ساخت…'); const c=await pageFromView('طرح خانه',viewName()+' · '+today(),canvas.clientWidth>canvas.clientHeight); await pdfFromCanvases([c],'home-view.pdf',btn); }
+async function exportPlansPDF(btn){
+  flash(btn,'در حال ساخت…');
+  const keep={floorSel,view,measureOn,editOn}; select(null);
+  view='top'; measureOn=true; editOn=false; const pages=[];
+  for(const f of ['0','1','2']){ floorSel=f; applyOverview(); camera.position.y=FLOOR_Y[+f]+(f==='0'?22:17);
+    camera.updateProjectionMatrix(); pages.push(await pageFromView('نقشه‌ی '+ROOMS[f].t,'با اندازه‌ها، به متر · '+today(),false)); }
+  floorSel=keep.floorSel; view=keep.view; measureOn=keep.measureOn; editOn=keep.editOn; applyOverview(); applyLabels();
+  pages.push(shopCanvas()[0]);
+  await pdfFromCanvases(pages,'home-plans.pdf',btn);
+}
+function shopCanvas(){
+  const W=1240,H=1754, pages=[]; let [c,x]=textCanvasPage(W,H); pageTitle(x,W,'فهرست وسایل و خرید',today()); let y=200; pages.push(c);
+  const t=shopTotals(); x.font='700 28px Vazirmatn, Tahoma, sans-serif'; x.fillText(`باید بخرید: ${fa(t.buy)} وسیله، جمع ${euro(t.sum)}`+(t.unknown?` (${fa(t.unknown)} بدون قیمت)`:'')+` · دارید: ${fa(t.own)}`,W-70,y); y+=50;
+  let last='';
+  shopRows().forEach(({p,pl,room})=>{
+    if(y>H-90){ [c,x]=textCanvasPage(W,H); pages.push(c); y=90; }
+    const head=FLOORNAME[pl.f]+(room?' · '+ROOM[room][5]:''); if(head!==last){ y+=14; x.font='800 26px Vazirmatn, Tahoma, sans-serif'; x.fillStyle='#2f5f8f'; x.fillText(head,W-70,y); x.fillStyle='#26282b'; y+=40; last=head; }
+    const fc=fitCheck(p), u=p.userData;
+    x.font='600 24px Vazirmatn, Tahoma, sans-serif'; x.fillText(CAT[pl.t]?CAT[pl.t].n:pl.t,W-70,y);
+    x.font='400 21px Vazirmatn, Tahoma, sans-serif'; x.fillStyle='#6c6a63';
+    x.fillText(`${cm(u.w)}×${cm(u.dep)}×${cm(u.h)} سانت`+(fc?' · '+{ok:'از در و پله رد می‌شود',maybe:'شاید رد شود',no:'رد نمی‌شود'}[fc.k]:''),W-470,y);
+    x.textAlign='left'; x.fillStyle=pl.own?'#2e7d32':'#26282b'; x.font='700 22px Vazirmatn, Tahoma, sans-serif';
+    x.fillText(pl.own?'دارم':(pl.price>0?euro(pl.price):'—'),70,y); x.textAlign='right'; x.fillStyle='#26282b';
+    y+=40;
+  });
+  return pages;
+}
+async function exportShopPDF(btn){ flash(btn,'در حال ساخت…'); await pdfFromCanvases(shopCanvas(),'home-shopping.pdf',btn); }
+async function exportCSV(btn){
+  const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
+  const lines=[['طبقه','اتاق','وسیله','عرض cm','عمق cm','ارتفاع cm','دارم','قیمت €','لینک','ورود به خانه'].map(q).join(',')];
+  shopRows().forEach(({p,pl,room})=>{ const u=p.userData, fc=fitCheck(p);
+    lines.push([FLOORNAME[pl.f],room?ROOM[room][5]:'',CAT[pl.t]?CAT[pl.t].n:pl.t,Math.round(u.w*100),Math.round(u.dep*100),Math.round(u.h*100),pl.own?'بله':'',pl.price||'',pl.link||'',fc?fc.t:''].map(q).join(',')); });
+  await saveFile('home-shopping.csv',new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv'}),btn);
+}
+function renderExport(){
+  renderTourBox();
+  sheetBody.appendChild(el('p','note','خروجی از همان چیزی گرفته می‌شود که الان روی صفحه است: همان طبقه، همان زاویه، همان ساعت روز. اول نما را تنظیم کنید، بعد اینجا را بزنید.'));
+  const items=[['عکس همین نما (PNG)',exportPNGReal],['PDF همین نما',exportViewPDF],['PDF نقشه‌ی هر سه طبقه با اندازه‌ها + فهرست خرید',exportPlansPDF],['PDF فهرست خرید',exportShopPDF],['فایل CSV فهرست خرید (برای اکسل)',exportCSV]];
+  items.forEach(([n,fn])=>{ const b=el('button','preset',n); b.onclick=()=>fn(b); sheetBody.appendChild(b); });
+}
+
+/* ---------- shared layouts, likes and notes (works inside claude.ai) ---------- */
+let DB=null, USER=null, myId=null, sharedList=null, sharedErr='', unsubShared=null, openNotes={};
+async function initShared(){
+  DB=await capUse('db'); USER=await capUse('user');
+  if(USER){ try{ myId=await USER.id(); }catch(e){} }
+  if(!DB) { sharedList=null; return; }
+  const timer=setTimeout(()=>{ if(sharedList===null){ sharedErr='اتصال برقرار نشد'; rerenderShared(); } },10000);
+  unsubShared=DB.collection('layouts').orderBy('at','desc').limit(60).onSnapshot(snap=>{ clearTimeout(timer); sharedErr='';
+    sharedList=snap.docs.map(d=>Object.assign({id:d.id},d.data()||{})); rerenderShared(); },
+    e=>{ clearTimeout(timer); sharedErr='خواندن چیدمان‌های مشترک ممکن نشد'; rerenderShared(); });
+}
+function rerenderShared(){ if(sheet.classList.contains('on') && tab==='layouts' && !(document.activeElement && sheet.contains(document.activeElement) && document.activeElement.tagName==='INPUT')) { const st=sheet.scrollTop; renderSheet(); sheet.scrollTop=st; } }
+const names={};
+async function nameOf(ids){ if(!USER) return; const need=ids.filter(i=>i&&!(i in names)); if(!need.length) return; try{ const ps=await USER.profiles(need); need.forEach(i=>names[i]=(ps&&ps[i]&&ps[i].name)||''); rerenderShared(); }catch(e){} }
+function who(id){ return id===myId?'شما':(names[id]||'همراه شما'); }
+function renderShared(){
+  sheetBody.appendChild(el('h3','','چیدمان‌های مشترک با همراهتان'));
+  if(!DB){ sheetBody.appendChild(el('p','note','این بخش فقط وقتی کار می‌کند که صفحه داخل claude.ai باز باشد و آن را با همراهتان به اشتراک گذاشته باشید. روی GitHub یا فایل، از «کپی کد چیدمان» پایین همین صفحه استفاده کنید.')); return; }
+  const msg=el('div','msg'); 
+  const row=el('div','inline'); const inp=Object.assign(el('input'),{placeholder:'نام چیدمان برای اشتراک',maxLength:60}); row.appendChild(inp);
+  const sb=el('button','','اشتراک'); sb.onclick=async()=>{ sb.disabled=true;
+    try{ await DB.collection('layouts').add({name:(inp.value.trim()||'چیدمان').slice(0,60),by:myId||'',at:Date.now(),state:JSON.stringify(stateNow()),likes:{},notes:[]}); inp.value=''; msg.textContent='به اشتراک گذاشته شد'; }
+    catch(e){ msg.textContent=e&&e.code==='not_granted'?'اجازه‌ی نوشتن ندارید':'ذخیره نشد'; } sb.disabled=false; };
+  row.appendChild(sb); sheetBody.appendChild(row); sheetBody.appendChild(msg);
+  if(sharedErr){ sheetBody.appendChild(el('p','note',sharedErr)); return; }
+  if(sharedList===null){ sheetBody.appendChild(el('p','note','در حال خواندن…')); return; }
+  if(!sharedList.length){ sheetBody.appendChild(el('p','note','هنوز چیدمانی به اشتراک گذاشته نشده. اولی را شما بگذارید.')); return; }
+  nameOf(sharedList.map(s=>s.by).concat(...sharedList.map(s=>(s.notes||[]).map(n=>n.by))));
+  const list=el('div','list');
+  sharedList.forEach(s=>{
+    const r=el('div','lrow wrap'); const t=el('div','t',String(s.name||'چیدمان'));
+    let dt=''; try{ dt=new Date(+s.at).toLocaleDateString('fa-IR',{month:'long',day:'numeric'}); }catch(e){}
+    t.appendChild(el('small','',`از ${who(s.by)} · ${dt}`)); r.appendChild(t);
+    const likes=s.likes&&typeof s.likes==='object'?s.likes:{}; const n=Object.keys(likes).filter(k=>likes[k]).length; const mine=!!(myId&&likes[myId]);
+    const h=el('button','heart',`♥ ${fa(n)}`); h.setAttribute('aria-pressed',mine); h.setAttribute('aria-label','پسندیدن');
+    h.onclick=async()=>{ if(!myId) return; const nl=Object.assign({},likes); if(mine) delete nl[myId]; else nl[myId]=true; try{ await DB.doc('layouts/'+s.id).update({likes:nl}); }catch(e){} };
+    r.appendChild(h);
+    const notes=Array.isArray(s.notes)?s.notes:[];
+    const nb=el('button','',`یادداشت ${fa(notes.length)}`); nb.onclick=()=>{ openNotes[s.id]=!openNotes[s.id]; rerenderShared(); }; r.appendChild(nb);
+    const o=el('button','','باز کردن'); o.onclick=()=>{ try{ select(null); loadState(JSON.parse(s.state)); save(); closeSheet(); }catch(e){ o.textContent='خراب است'; } }; r.appendChild(o);
+    if(s.by && s.by===myId){ const d=el('button','danger','حذف'); twoTap(d,async()=>{ try{ await DB.doc('layouts/'+s.id).delete(); }catch(e){} }); r.appendChild(d); }
+    if(openNotes[s.id]){
+      const nbx=el('div','notes'); nbx.style.flexBasis='100%';
+      notes.forEach(nn=>{ const line=el('div'); line.appendChild(el('b','',who(nn.by)+': ')); line.appendChild(document.createTextNode(String(nn.text||''))); nbx.appendChild(line); });
+      const ir=el('div','inline'); const ni=Object.assign(el('input'),{placeholder:'مثلاً «این کاناپه خیلی بزرگه»',maxLength:300}); ir.appendChild(ni);
+      const ab=el('button','','افزودن'); ab.onclick=async()=>{ const txt=ni.value.trim(); if(!txt) return; ab.disabled=true;
+        try{ await DB.doc('layouts/'+s.id).update({notes:notes.concat([{by:myId||'',at:Date.now(),text:txt.slice(0,300)}]).slice(-50)}); ni.value=''; }catch(e){ ab.textContent='نشد'; } ab.disabled=false; };
+      ir.appendChild(ab); nbx.appendChild(ir); r.appendChild(nbx);
+    }
+    list.appendChild(r);
+  });
+  sheetBody.appendChild(list);
+}
+setTimeout(initShared,0);
+
+
+/* ---------- automatic tour & video ---------- */
+const TOUR_PARTS=[['ext','دور خانه از بیرون'],['top','نقشه‌ی طبقات از بالا'],['walk','قدم زدن داخل خانه'],['night','از روز تا شب']];
+const tourOn={ext:true,top:true,walk:true,night:true};
+const WALK_PATHS=[
+ {f:0,dur:13,p:[[1.55,.4],[1.55,2.6],[1.6,4.7],[2.6,5.8],[3.7,7.2],[4.3,8.9],[4.0,10.3],[3.0,10.9]]},
+ {f:1,dur:7,p:[[1.5,2.9],[1.85,4.1],[2.6,4.3],[2.9,5.4],[2.8,7.6],[3.0,8.6]]},
+ {f:2,dur:8,p:[[1.4,3.0],[1.6,4.0],[2.4,4.0],[3.4,4.2],[3.4,5.2],[2.8,6.6],[2.5,7.6]]}
+];
+let tour=null;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function showFloorsUpTo(f,ceil){ floors.forEach((g,i)=>g.visible=i<=f); ceilings.forEach(([cf,m])=>m.visible=!!ceil&&cf===f); labels.forEach(a=>a.forEach(s=>s.visible=false)); measureG.forEach(g=>g.visible=false); }
+function camMode(fov,near){ camera.fov=fov; camera.near=near; camera.updateProjectionMatrix(); }
+function buildTour(){
+  const segs=[];
+  if(tourOn.ext) segs.push({dur:9,label:'دور خانه',start(){ showFloorsUpTo(2,false); camMode(40,.3); camera.up.set(0,1,0); minutes=13*60; refreshLight(); },
+    step(t){ const a=(-150+200*ease(t))*D2R, tg=new THREE.Vector3(0,3,-1.5); camera.position.set(tg.x+Math.sin(a)*17, 11-2*t, tg.z+Math.cos(a)*17); camera.lookAt(tg); }});
+  if(tourOn.top) [0,1,2].forEach(f=>segs.push({dur:3.4,label:'نقشه‌ی '+ROOMS[f].t,start(){ showFloorsUpTo(f,false); labels[f].forEach(s=>s.visible=true); camMode(40,.3); camera.up.set(0,0,-1); },
+    step(t){ const y=FLOOR_Y[f], dz=[-1.5,.15,.3][f]; camera.position.set(0,y+(f?19:22)-3*ease(t),dz); camera.lookAt(0,y,dz); }}));
+  if(tourOn.walk) WALK_PATHS.forEach(w=>{ let curve=null, yaw=0;
+    segs.push({dur:w.dur,label:'قدم زدن · '+FLOORNAME[w.f],start(){ showFloorsUpTo(w.f,true); camMode(72,.05); camera.up.set(0,1,0); minutes=13*60; refreshLight();
+        curve=new THREE.CatmullRomCurve3(w.p.map(q=>new THREE.Vector3(q[0],0,q[1]))); const tg=curve.getTangentAt(0); yaw=Math.atan2(-tg.x,tg.z); },
+      step(t,dt){ const u=Math.min(1,ease(t)), pt=curve.getPointAt(u), tg=curve.getTangentAt(Math.min(1,u+.06));
+        const want=Math.atan2(-tg.x,tg.z); let dy=want-yaw; while(dy>Math.PI) dy-=2*Math.PI; while(dy<-Math.PI) dy+=2*Math.PI; yaw+=dy*Math.min(1,dt*2.5);
+        camera.position.set(pt.x-CX, FLOOR_Y[w.f]+1.6, -(pt.z-CZ)); camera.rotation.set(-.08,yaw,0); }}); });
+  if(tourOn.night) segs.push({dur:10,label:'از روز تا شب',start(){ showFloorsUpTo(0,false); camMode(40,.3); camera.up.set(0,1,0); },
+    step(t){ minutes=Math.round(15*60+8.5*60*t); refreshLight(); const a=(-35+25*t)*D2R, tg=new THREE.Vector3(0,0,-1.5);
+      camera.position.set(tg.x+Math.sin(a)*14, 13, tg.z+Math.cos(a)*14); camera.lookAt(tg); }});
+  return segs;
+}
+function pickMime(){ if(!window.MediaRecorder) return null;
+  for(const m of ['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']) if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m)) return m;
+  return ''; }
+const canRecord=()=>!!(window.MediaRecorder && canvas.captureStream);
+function startTour(record,btn){
+  const segs=buildTour(); if(!segs.length){ if(btn) flash(btn,'دست‌کم یک بخش را انتخاب کنید'); return; }
+  closeSheet(); select(null); $('lightP').classList.remove('on'); $('lightBtn').setAttribute('aria-pressed',false); hint.style.display='';
+  tour={segs,i:-1,t:0,keep:{floorSel,view,minutes,season,lampsMode,walkF:walk.f},rec:null,chunks:[]};
+  controls.enabled=false; stage.classList.add('touring');
+  if(record){
+    const mime=pickMime();
+    try{ const stream=canvas.captureStream(30); const opts={videoBitsPerSecond:6000000}; if(mime) opts.mimeType=mime;
+      tour.rec=new MediaRecorder(stream,opts); tour.mime=tour.rec.mimeType||mime||'video/webm';
+      const T=tour; tour.rec.ondataavailable=e=>{ if(e.data&&e.data.size) T.chunks.push(e.data); };
+      tour.rec.start(500); stage.classList.add('recording');
+    }catch(e){ tour.rec=null; }
+  }
+  nextSeg();
+}
+function nextSeg(){ tour.i++; tour.t=0; if(tour.i>=tour.segs.length){ endTour(false); return; }
+  const s=tour.segs[tour.i]; s.start(); $('tourTxt').textContent=(tour.rec?'ضبط · ':'')+s.label+` (${fa(tour.i+1)}/${fa(tour.segs.length)})`; s.step(0,0); }
+function tourStep(dt){ const s=tour.segs[tour.i]; tour.t+=dt/s.dur; if(tour.t>=1){ s.step(1,dt); nextSeg(); return; } s.step(tour.t,dt); }
+function endTour(stopped){
+  const tr=tour; if(!tr) return; tour=null;
+  stage.classList.remove('touring','recording'); camera.up.set(0,1,0);
+  const k=tr.keep; minutes=k.minutes; season=k.season; lampsMode=k.lampsMode; floorSel=k.floorSel; view=k.view;
+  if(view==='walk') enterWalk(k.walkF); else applyOverview();
+  if(tr.rec){
+    tr.rec.onstop=async()=>{ const type=(tr.mime||'video/webm').split(';')[0]; const ext=type.indexOf('mp4')>=0?'mp4':'webm';
+      const blob=new Blob(tr.chunks,{type}); if(blob.size<1000) return; showSaveVideo(blob,ext); };
+    try{ tr.rec.stop(); }catch(e){}
+  }
+}
+function showSaveVideo(blob,ext){
+  openSheet('export'); const box=el('div','lrow'); const t=el('div','t','فیلم آماده است'); t.appendChild(el('small','',`${fa((blob.size/1048576).toFixed(1))} مگابایت · ${ext.toUpperCase()}`)); box.appendChild(t);
+  const b=el('button','','ذخیره‌ی فیلم'); b.onclick=()=>saveFile('home-tour.'+ext,blob,b); box.appendChild(b);
+  sheetBody.insertBefore(box,sheetBody.firstChild);
+}
+$('tourStop').onclick=()=>endTour(true);
+function renderTourBox(){
+  sheetBody.appendChild(el('h3','','فیلم و تور خودکار'));
+  sheetBody.appendChild(el('p','note','دوربین خودکار در خانه می‌چرخد. «ضبط» همان را فیلم می‌کند و آخرش فایل ویدیو می‌دهد؛ ساختن فیلم به اندازه‌ی طول خودش وقت می‌برد. همه‌چیز روی همین دستگاه ساخته می‌شود.'));
+  const ch=el('div','checks');
+  TOUR_PARTS.forEach(([k,n])=>{ const l=el('label'); const c=Object.assign(el('input'),{type:'checkbox',checked:tourOn[k]}); c.onchange=()=>{ tourOn[k]=c.checked; upd(); }; l.appendChild(c); l.appendChild(el('span','',n)); ch.appendChild(l); });
+  sheetBody.appendChild(ch);
+  const len=el('p','note'); const upd=()=>{ const s=buildTourLen(); len.textContent=`طول فیلم: حدود ${fa(Math.round(s))} ثانیه`; }; upd(); sheetBody.appendChild(len);
+  const r=el('div','inline'); const play=el('button','btn ghost','▶ پخش تور'); play.onclick=()=>startTour(false,play);
+  const rec=el('button','btn','● ضبط فیلم'); rec.onclick=()=>startTour(true,rec);
+  if(!canRecord()){ rec.disabled=true; rec.textContent='ضبط در این مرورگر ممکن نیست'; }
+  r.appendChild(play); r.appendChild(rec); sheetBody.appendChild(r);
+  sheetBody.appendChild(el('h3','','عکس و PDF'));
+}
+function buildTourLen(){ let s=0; if(tourOn.ext) s+=9; if(tourOn.top) s+=3*3.4; if(tourOn.walk) WALK_PATHS.forEach(w=>s+=w.dur); if(tourOn.night) s+=10; return s; }
+
+/* ---------- render ---------- */
+function setBg(){ dayBg=new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--scene').trim()||'#e3ddd1'); refreshLight(); }
+try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',setBg); }catch(e){}
+function resize(){ const w=canvas.clientWidth, h=canvas.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+window.addEventListener('resize',resize);
+resize(); applyOverview(); renderRooms(); setHint(); setBg();
+const clock=new THREE.Clock();
+(function loop(){ requestAnimationFrame(loop); const dt=Math.min(.05,clock.getDelta());
+  if(tour) tourStep(dt); else if(view==='walk') stepWalk(dt); else controls.update(); if(!tour) stepSun(dt);
+  renderer.render(scene,camera); })();
+window.__dbg={startTour,endTour,get tour(){return tour;},enterWalk,walk,openSheet,applyPreset,pieces,select,addItem,pick,setScenario,refreshLight,fitCheck,get selected(){return selected;},set minutes(v){minutes=v;refreshLight();},set season(v){season=v;refreshLight();}};
+})();
+</script>
+</body></html>
